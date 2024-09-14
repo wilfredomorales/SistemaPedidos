@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Http\Controllers\Operaciones;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Supervisora;
+use App\Models\Cliente;
+
+class SupervisoraController extends Controller
+{
+     public function index()
+    {
+        $supervisoras = Supervisora::all();
+        return view('operaciones.opsupervisoras', compact('supervisoras'));
+    }
+
+    public function create()
+    {
+        return view('operaciones.crearsupervisora');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'direccion' => 'required|string|max:255',
+            'telefono' => 'required|string|max:15',
+            'ci' => 'required|string|max:19',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        $supervisora = new Supervisora();
+        $supervisora->nombre = $request->nombre;
+        $supervisora->direccion = $request->direccion;
+        $supervisora->telefono = $request->telefono;
+        $supervisora->ci = $request->ci;
+
+         // Manejar la carga de la imagen
+        if ($request->hasFile('foto')) {
+            $image = $request->file('foto');
+            $imageName = time().'.'.$image->getClientOriginalExtension();
+            $image->move(public_path('images/fotos'), $imageName);
+            $supervisora->foto = 'images/fotos/'.$imageName;
+        }
+
+        $supervisora->save();
+
+        return redirect()->route('supervisoras.index')->with('success', 'Supervisora creada exitosamente.');
+    }
+
+    public function show(Supervisora $supervisora)
+    {
+        return view('operaciones.versupervisora', compact('supervisora'));
+    }
+
+    public function edit(Supervisora $supervisora)
+    {
+        return view('operaciones.editarsupervisora', compact('supervisora'));
+    }
+
+    public function update(Request $request, Supervisora $supervisora)
+    {
+        $request->validate([
+            'nombre' => 'required|string|max:255',
+            'direccion' => 'required|string|max:255',
+            'telefono' => 'required|string|max:15',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        $supervisora->nombre = $request->nombre;
+        $supervisora->direccion = $request->direccion;
+        $supervisora->telefono = $request->telefono;
+        $supervisora->ci = $request->ci;
+
+        /*
+        if ($request->hasFile('foto')) {
+            $path = $request->file('foto')->store('fotos', 'public');
+            $supervisora->foto = $path;
+        }
+        */
+        // Guardar la firma si se ha proporcionado
+        if ($request->has('firma')) {
+            $image = $request->input('firma'); // El valor es el data URL de la imagen
+            $image = str_replace('data:image/png;base64,', '', $image);
+            $image = str_replace(' ', '+', $image);
+            $imageName = $supervisora->ci . '.png'; // Asumimos que el campo CI es único
+
+            // Guardar la imagen en la carpeta "firmas"
+            \File::put(public_path('firmas') . '/' . $imageName, base64_decode($image));
+
+            // Guardar la dirección de la imagen en el campo "firma"
+            $supervisora->firma = $imageName;
+        }
+
+        // Manejar la carga de la imagen
+        if ($request->hasFile('foto')) {
+            $image = $request->file('foto');
+            $imageName = time().'.'.$image->getClientOriginalExtension();
+            $image->move(public_path('images/fotos'), $imageName);
+            $supervisora->foto = 'images/fotos/'.$imageName;
+        }
+
+        $supervisora->save();
+
+        return redirect()->route('supervisoras.edit', $supervisora->id)
+                         ->with('success', 'Supervisora actualizada exitosamente.');
+        //return redirect()->route('supervisoras.index')->with('success', 'Supervisora actualizada exitosamente.');
+    
+    }
+
+    public function destroy(Supervisora $supervisora)
+    {
+        $supervisora->delete();
+        return redirect()->route('supervisoras.index')->with('success', 'Supervisora eliminada exitosamente.');
+    }
+
+    public function contratos($id)
+    {
+        $supervisora = Supervisora::find($id);
+        $clientes = Cliente::all();
+
+        return view('operaciones.supervisoras_contratos', compact('supervisora', 'clientes'));
+    }
+
+    public function asignarContratos(Request $request, $id)
+    {
+        $supervisora = Supervisora::find($id);
+        
+        // Desasignar todos los clientes previamente asignados
+        Cliente::where('idsupervisora', $id)->update(['idsupervisora' => null]);
+        
+        // Asignar los nuevos clientes seleccionados
+        if($request->clientes) {
+            Cliente::whereIn('id', $request->clientes)->update(['idsupervisora' => $id]);
+        }
+
+        return redirect()->route('supervisoras.index')->with('success', 'Contratos asignados con éxito.');
+    }
+}
