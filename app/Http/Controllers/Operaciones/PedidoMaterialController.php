@@ -18,6 +18,36 @@ use App\Imports\PedidosImport;
 class PedidoMaterialController extends Controller
 {
 
+    public function adjuntarPdf(Request $request, $pedidoId)
+    {
+        $pedido = PedidoMaterial::findOrFail($pedidoId);
+
+        // Validar que se suba un archivo PDF
+        $request->validate([
+            'pdf' => 'required|mimes:pdf|max:2048'
+        ]);
+
+        // Verifica si existe un archivo adjunto
+        if ($request->hasFile('pdf')) {
+            $file = $request->file('pdf');
+
+            // Define la ruta donde se guardará el archivo dentro de la carpeta public
+            $destinationPath = public_path('pedidos_pdfs');
+            
+            // Define un nombre único para el archivo
+            $fileName = 'pedido_' . $pedido->id . '.' . $file->getClientOriginalExtension();
+            
+            // Mueve el archivo a la carpeta public/pedidos_pdfs
+            $file->move($destinationPath, $fileName);
+            
+            // Guarda el nombre del archivo en la base de datos
+            $pedido->pdf_respaldo = $fileName;
+            $pedido->save();
+        }
+
+        return redirect()->back()->with('success', 'PDF adjuntado correctamente.');
+    }
+
     public function getCerradosPedidos()
     {
         $cerradosPedidos = PedidoMaterial::where('estado', 'CERRADO')->count();

@@ -9,7 +9,7 @@ class Utensilio extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['nombre', 'unidad'];
+    protected $fillable = ['nombre', 'unidad', 'monto'];
 
     public function pedidos()
     {

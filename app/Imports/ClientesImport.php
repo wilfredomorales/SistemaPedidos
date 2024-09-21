@@ -15,17 +15,20 @@ class ClientesImport implements ToModel, WithHeadingRow
     */
     public function model(array $row)
     {
-        // Validar si el contrato ya existe
-        $nombreContrato = $row['contrato']; // Asumiendo que el encabezado en el archivo Excel es "contrato"
+        // Validar si la columna 'contrato' tiene un valor
+        if (isset($row['contrato']) && !empty($row['contrato'])) {
+            $nombreContrato = $row['contrato'];
 
-        if (!Cliente::where('nombre', $nombreContrato)->exists()) {
-            // Si no existe, creamos un nuevo cliente
-            return new Cliente([
-                'nombre' => $nombreContrato
-            ]);
+            // Validar si el contrato ya existe
+            if (!Cliente::where('nombre', $nombreContrato)->exists()) {
+                // Si no existe, creamos un nuevo cliente
+                return new Cliente([
+                    'nombre' => $nombreContrato
+                ]);
+            }
         }
-        
-        // Si el contrato ya existe, no hacemos nada (omitimos la creación)
+
+        // Si el contrato está vacío o ya existe, no hacemos nada
         return null;
     }
 }

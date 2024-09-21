@@ -152,6 +152,18 @@
                 </a>
               </li>
               <li class="nav-item">
+                <a href="{{url('materiales')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>GESTIONAR MATERIALES ADICIONALES</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('utensilios')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>GESTIONAR UTENSILIOS</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href="{{url('operaciones/supervisoras')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>SUPERVISORAS</p>

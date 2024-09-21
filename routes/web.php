@@ -13,14 +13,31 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+/*ADJUNTAR PDF*/
+Route::post('/operaciones/pedidos/{pedido}/adjuntar-pdf', [App\Http\Controllers\Operaciones\PedidoMaterialController::class, 'adjuntarPdf'])->name('operaciones.pedidos.adjuntarPdf');
+
+
+
+Route::post('/supervisora/pedidos/{pedido}/guardar-observaciones', [App\Http\Controllers\Supervisora\SPedidoMaterialController::class, 'guardarObservaciones'])->name('supervisora.pedidos.guardarObservaciones');
+
+Route::post('/supervisora/pedidos/{id}/guardar-insumos', [App\Http\Controllers\Supervisora\SPedidoMaterialController::class, 'guardarInsumos'])->name('supervisora.pedidos.guardarInsumos');
+
+
+
 //Route::post('/clientes/upload-excel', [ClienteController::class, 'uploadExcel'])->name('clientes.uploadExcel');
 Route::post('/operaciones/clientes/upload', [App\Http\Controllers\Operaciones\ClienteController::class, 'uploadExcel'])->name('clientes.upload');
 
 
 
-
-
+/*CRUD MATERIALES ADICIONALES Y UTENSILIOS*/
 use App\Http\Controllers\Operaciones\MaterialAdicionalController;
+use App\Http\Controllers\Operaciones\UtensilioController;
+Route::resource('materiales', MaterialAdicionalController::class);
+Route::resource('utensilios', UtensilioController::class);
+
+
+
+//use App\Http\Controllers\Operaciones\MaterialAdicionalController;
 
 Route::post('pedido-material/{pedido}/agregar-material', [MaterialAdicionalController::class, 'agregarMaterialAdicional'])->name('pedido-material.agregar-material');
 Route::post('pedido-material/{pedido}/agregar-utensilio', [MaterialAdicionalController::class, 'agregarUtensilio'])->name('pedido-material.agregar-utensilio');

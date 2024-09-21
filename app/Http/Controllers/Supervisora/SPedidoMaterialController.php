@@ -13,6 +13,51 @@ use DB;
 
 class SPedidoMaterialController extends Controller
 {
+
+    public function guardarObservaciones(Request $request, $pedidoId)
+    {
+        $observaciones = $request->input('observaciones');
+
+        // Validar que las observaciones no excedan los 250 caracteres
+        foreach ($observaciones as $observacion) {
+            if (strlen($observacion) > 250) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Las observaciones no deben exceder los 250 caracteres.'
+                ], 400); // Bad Request
+            }
+        }
+
+        try {
+            // Guardar las observaciones en los insumos correspondientes
+            foreach ($observaciones as $insumoId => $observacion) {
+                $insumo = Insumos::findOrFail($insumoId);
+                $insumo->observacion = $observacion;
+                $insumo->save();
+            }
+
+            return response()->json(['success' => true]);
+        } catch (\Exception $e) {
+            \Log::error('Error al guardar las observaciones: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+        }
+    }
+
+
+    public function guardarInsumos(Request $request, $pedidoId)
+    {
+        // Validar y guardar los insumos
+        $insumos = $request->input('pedido_insumos');
+        
+        foreach ($insumos as $insumoId => $pedidoextra) {
+            $insumo = Insumos::findOrFail($insumoId);
+            $insumo->pedidoextra = $pedidoextra;
+            $insumo->save();
+        }
+
+        return response()->json(['success' => true]);
+    }
+
     // Mostrar los pedidos asignados a la supervisora actual
     public function index()
     {

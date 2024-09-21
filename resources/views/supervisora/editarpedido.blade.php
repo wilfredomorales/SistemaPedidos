@@ -5,12 +5,6 @@
 
 <br>
         <h1 class="text-center">Pedido de Materiales</h1>
-         <form action="{{ route('supervisora.pedidos.update', $pedido->id) }}" method="POST">
-
-        @csrf
-        @method('PUT')
-                 
-
           <div class="card">
               <div class="card-header d-flex justify-content-between">
                   <div>
@@ -25,6 +19,8 @@
               <div class="card-body">
                   <!-- Tabla de Insumos -->
                   <h4 class="text-center">INSUMOS</h4>
+                  <form id="guardarInsumosForm">
+                    @csrf
                   <table class="table table-bordered">
                       <thead class="thead-dark">
                           <tr>
@@ -33,6 +29,7 @@
                               <th>Cantidad</th>
                               <th>Unidad</th>
                               <th>Pedido</th>
+                              <th>Observacion</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -43,18 +40,23 @@
                                   <td>{{ $insumo->cantidad }}</td>
                                   <td>{{ $insumo->unidad }}</td>
                                   <td>
-                                      <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control">
+                                      <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control pedido-insumo-input">
+                                  </td>
+                                  <td>
+                                      <input type="text" name="pedido_obs[{{ $insumo->id }}]" value="{{ $insumo->observacion }}" class="form-control pedido-observacion-input">
                                   </td>
                               </tr>
                           @endforeach
                       </tbody>
                   </table>
 
-            <div class="text-center mt-4">
-              <button type="submit" class="btn btn-primary">Guardar Insumos</button>
-            </div>
-          </form>
-
+                <!-- Botón Guardar Insumos -->
+                <div class="text-center mt-4">
+                    <button type="button" class="btn btn-primary" id="guardarInsumosBtn">Guardar Insumos</button>
+                    <button type="button" class="btn btn-secondary" id="guardarObservacionesBtn">Guardar Observaciones</button>
+                </div>
+            </form>
+        
 
                 <!-- Tabla de Materiales Adicionales -->
                 <br>
@@ -160,7 +162,7 @@
 
               </div>
             <div class="text-center mt-4">
-              <button type="submit" class="btn btn-primary">Firmar Pedido</button>
+              <button type="submit" class="btn btn-primary" id="firmarPedidoBtn" disabled>Firmar Pedido</button>
             </div>
           </form>
 
@@ -314,4 +316,115 @@ document.getElementById('agregarUtensilio').addEventListener('click', function()
 });
 
 </script>
+<script type="text/javascript">
+    document.getElementById('guardarInsumosBtn').addEventListener('click', function() {
+        
+    });
+</script>
+
+<script>
+    function validarInsumos() {
+        // Obtén todos los inputs que tienen nombre pedido_insumos
+        const insumosInputs = document.querySelectorAll('input[name^="pedido_insumos"]');
+        let valid = true;
+
+        // Recorre los inputs y verifica si están vacíos
+        insumosInputs.forEach(input => {
+            if (input.value === '' || input.value === null) {
+                valid = false;
+            }
+        });
+
+        // Si alguno está vacío, muestra una alerta y cancela la acción
+        if (!valid) {
+            alert('Todos los campos de Pedido de Insumos deben estar llenos antes de guardar.');
+            return false; // Cancela el envío del formulario
+        }
+
+        return true; // Permite el envío del formulario si todo está bien
+    }
+
+    document.querySelector('#guardarInsumosBtn').addEventListener('click', function(e) {
+        // Detén el envío del formulario si no pasa la validación
+        if (validarInsumos()) {
+            //e.preventDefault();
+        // Recoger los datos del formulario
+        const form = document.getElementById('guardarInsumosForm');
+        const formData = new FormData(form);
+
+        // Enviar la petición AJAX para guardar los insumos
+        fetch('{{ route("supervisora.pedidos.guardarInsumos", $pedido->id) }}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Habilitar el botón "Firmar Pedido" después de guardar con éxito
+                document.getElementById('firmarPedidoBtn').disabled = false;
+                alert('Insumos guardados exitosamente.');
+            } else {
+                alert('Rellenar todos los espacios pedidos.');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Rellenar todos los espacios pedidossss.');
+        });
+        }
+    });
+
+
+    document.querySelector('#guardarObservacionesBtn').addEventListener('click', function() {
+        const observacionInputs = document.querySelectorAll('.pedido-observacion-input');
+        let observaciones = {};
+        let valid = true;
+
+        // Recorre los inputs de observaciones y valida la longitud
+        observacionInputs.forEach(input => {
+            const value = input.value;
+            if (value.length > 250) {
+                valid = false;
+                alert('Las observaciones no deben exceder los 250 caracteres.');
+                return false;
+            }
+            const insumoId = input.name.split('[')[1].split(']')[0];
+            observaciones[insumoId] = value;
+        });
+
+    // Si todas las observaciones son válidas, se envía la solicitud
+    if (valid) {
+        fetch('/supervisora/pedidos/{{ $pedido->id }}/guardar-observaciones', {
+            method: 'POST',
+            /*headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },*/
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value
+            },
+            body: JSON.stringify({
+                observaciones: observaciones
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Observaciones guardadas correctamente');
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error al guardar las observaciones:', error);
+        });
+    }
+});
+
+</script>
+
      @endsection

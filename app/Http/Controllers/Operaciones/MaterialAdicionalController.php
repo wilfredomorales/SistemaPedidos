@@ -10,6 +10,57 @@ use App\Models\Utensilio;
 
 class MaterialAdicionalController extends Controller
 {
+
+    public function create()
+    {
+        return view('operaciones.create_materialadicional');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'nombre' => 'required',
+            'unidad' => 'required',
+            'monto' => 'required',
+        ]);
+
+        MaterialAdicional::create($validated);
+        return redirect()->route('materiales.index')->with('success', 'Material adicional creado exitosamente.');
+    }
+
+    public function edit($id)
+    {
+        $material = MaterialAdicional::findOrFail($id);
+        return view('operaciones.edit_materialadicional', compact('material'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $material = MaterialAdicional::findOrFail($id);
+
+        $validated = $request->validate([
+            'nombre' => 'required',
+            'unidad' => 'required',
+            'monto' => 'required',
+        ]);
+
+        $material->update($validated);
+        return redirect()->route('materiales.index')->with('success', 'Material adicional actualizado.');
+    }
+
+    public function destroy($id)
+    {
+        $material = MaterialAdicional::findOrFail($id);
+        $material->delete();
+        return redirect()->route('materiales.index')->with('success', 'Material adicional eliminado.');
+    }
+
+    public function index()
+    {
+        $materiales = MaterialAdicional::all();
+        return view('operaciones.index_materialadicional', compact('materiales'));
+    }
+
     public function agregarMaterialAdicional(Request $request, PedidoMaterial $pedido)
     {
         $request->validate([
