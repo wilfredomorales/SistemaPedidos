@@ -214,7 +214,7 @@
                 <thead class="thead-dark">
                     <tr>
                         <th>Nombre de la Sucursal</th>
-                        <th>Fecha de Creación</th>
+                        <th>Mes</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
@@ -223,7 +223,7 @@
                     @foreach($pedidosAsig as $pedido)
                         <tr>
                             <td>{{ $pedido->nombreSucursal }}</td>
-                            <td>{{ $pedido->created_at->format('d/m/Y') }}</td>
+                            <td>{{ $pedido->mes }}</td>
                             <td>{{ ucfirst($pedido->estado) }}</td>
                             <td>
                                 <a href="{{ route('supervisora.pedidos.edit', $pedido->id) }}" class="btn btn-sm btn-primary">

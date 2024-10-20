@@ -6,6 +6,11 @@
 <div class="card-body">
     <h1>UTENSILIOS</h1>
     <a href="{{ route('utensilios.create') }}" class="btn btn-primary">Crear Utensilio</a>
+
+    <!-- Botón para cargar materiales desde un archivo Excel -->
+        <button type="button" class="btn btn-success" data-toggle="modal" data-target="#modalUploadExcel">Cargar Utensilios</button>
+
+
     <table id="example1" class="table table-bordered table-striped">
         <thead>
             <tr>
@@ -37,6 +42,33 @@
         </tbody>
     </table>
 </div>
+</div>
+
+<!-- Modal para subir el archivo Excel -->
+<div class="modal fade" id="modalUploadExcel" tabindex="-1" role="dialog" aria-labelledby="modalUploadExcelLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form action="{{ route('utensilios.import') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalUploadExcelLabel">Cargar Utensilios desde Excel</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="file">Subir archivo Excel:</label>
+                        <input type="file" class="form-control" name="file" accept=".xlsx, .xls" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Cargar</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 

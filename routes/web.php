@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::post('/materiales/import', [App\Http\Controllers\Operaciones\MaterialAdicionalController::class, 'import'])->name('materiales.import');
+Route::post('/utensilios/import', [App\Http\Controllers\Operaciones\MaterialAdicionalController::class, 'importUtensilios'])->name('utensilios.import');
+
 /*ADJUNTAR PDF*/
 Route::post('/operaciones/pedidos/{pedido}/adjuntar-pdf', [App\Http\Controllers\Operaciones\PedidoMaterialController::class, 'adjuntarPdf'])->name('operaciones.pedidos.adjuntarPdf');
 
@@ -114,6 +117,7 @@ Route::delete('operaciones/pedidomaterial/{id}', [PedidoMaterialController::clas
 Route::get('operaciones/pedidos/reasignar/{id}', [PedidoMaterialController::class, 'reasignar'])->name('operaciones.pedidos.reasignar');
 Route::get('operaciones/pedidos/cerrar/{id}', [PedidoMaterialController::class, 'cerrar'])->name('operaciones.pedidos.cerrar');
 Route::get('operaciones/pedidos/editar/{id}', [PedidoMaterialController::class, 'editar'])->name('operaciones.pedidos.editar');
+Route::get('operaciones/pedidos/ver/{id}', [PedidoMaterialController::class, 'ver'])->name('operaciones.pedidos.ver');
 Route::put('/operaciones/pedidos/{pedido}', [PedidoMaterialController::class, 'update'])->name('operaciones.pedidos.update');
 
 

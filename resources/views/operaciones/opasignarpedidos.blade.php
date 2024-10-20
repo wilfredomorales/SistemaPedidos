@@ -155,6 +155,18 @@
                 </a>
               </li>
               <li class="nav-item">
+                <a href="{{url('materiales')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>GESTIONAR MATERIALES ADICIONALES</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('utensilios')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>GESTIONAR UTENSILIOS</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href="{{url('operaciones/supervisoras')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>SUPERVISORAS</p>
@@ -300,18 +312,22 @@
                             <span class="badge badge-success">Confirmado</span>
                         </td>
                         <td>
-                            <a href="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-eye"></i> Reasignar
+                            <a href="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-exchange-alt"></i> Reasignar
                             </a>
-                            <a href="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-eye"></i> Cerrar
+                            <a href="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" class="btn btn-sm btn-danger">
+                                <i class="fas fa-times-circle"></i> Cerrar
                             </a>
-                            <a href="{{ route('operaciones.pedidos.editar', $pedido->id) }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-eye"></i> Editar
+                            <a href="{{ route('operaciones.pedidos.editar', $pedido->id) }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-edit"></i> Editar
                             </a>
-                            <a href="#" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#adjuntarPdfModalConfirmado{{ $pedido->id }}">
+                            <a href="{{ route('operaciones.pedidos.ver', $pedido->id) }}" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-eye"></i> Ver Pedido
+                            </a>
+                            <a href="#" class="btn btn-sm btn-success" data-toggle="modal" data-target="#adjuntarPdfModalConfirmado{{ $pedido->id }}">
                                 <i class="fas fa-file-upload"></i> Adjuntar PDF
                             </a>
+
                         </td>
                         <td>
                             @if($pedido->pdf_respaldo)
@@ -354,16 +370,19 @@
                             <span class="badge badge-warning">Observado</span>
                         </td>
                         <td>
-                            <a href="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-eye"></i> Reasignar
+                            <a href="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-exchange-alt"></i> Reasignar
                             </a>
-                            <a href="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-eye"></i> Cerrar
+                            <a href="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" class="btn btn-sm btn-danger">
+                                <i class="fas fa-times-circle"></i> Cerrar
                             </a>
-                            <a href="{{ route('operaciones.pedidos.editar', $pedido->id) }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-eye"></i> Editar
+                            <a href="{{ route('operaciones.pedidos.editar', $pedido->id) }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-edit"></i> Editar
                             </a>
-                            <a href="#" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#adjuntarPdfModalObservado{{ $pedido->id }}">
+                            <a href="{{ route('operaciones.pedidos.ver', $pedido->id) }}" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-eye"></i> Ver Pedido
+                            </a>
+                            <a href="#" class="btn btn-sm btn-success" data-toggle="modal" data-target="#adjuntarPdfModalObservado{{ $pedido->id }}">
                                 <i class="fas fa-file-upload"></i> Adjuntar PDF
                             </a>
                         </td>

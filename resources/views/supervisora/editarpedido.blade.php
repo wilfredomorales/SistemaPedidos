@@ -3,6 +3,13 @@
 <!-- Incluir jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
+<!-- Choices.js CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+
+<!-- Choices.js JS -->
+<script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
+
 <br>
         <h1 class="text-center">Pedido de Materiales</h1>
           <div class="card">
@@ -42,9 +49,10 @@
                                   <td>
                                       <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control pedido-insumo-input">
                                   </td>
+                                  
                                   <td>
-                                      <input type="text" name="pedido_obs[{{ $insumo->id }}]" value="{{ $insumo->observacion }}" class="form-control pedido-observacion-input">
-                                  </td>
+                                    <textarea name="pedido_obs[{{ $insumo->id }}]" class="form-control pedido-observacion-input"  style="white-space: normal; overflow-wrap: break-word; width: 100%; height: auto; min-height: 60px; max-width: 300px; resize: vertical;">{{ $insumo->observacion }}</textarea>
+                                </td>
                               </tr>
                           @endforeach
                       </tbody>
@@ -63,7 +71,7 @@
                 <!-- Materiales Adicionales -->
                 <h2>Materiales Adicionales</h2>
                 <div>
-                    <select id="materialAdicionalSelect">
+                    <select id="materialAdicionalSelect" class="choices">
                         @foreach($materialesAdicionales as $material)
                             <option value="{{ $material->id }}" data-unidad="{{ $material->unidad }}">{{ $material->nombre }}</option>
                         @endforeach
@@ -105,7 +113,7 @@
                 <!-- Utensilios -->
                 <h2>Utensilios</h2>
                 <div>
-                    <select id="utensilioSelect">
+                    <select id="utensilioSelect" class="choices2">
                         @foreach($utensilios as $utensilio)
                             <option value="{{ $utensilio->id }}" data-unidad="{{ $utensilio->unidad }}">{{ $utensilio->nombre }}</option>
                         @endforeach
@@ -315,6 +323,14 @@ document.getElementById('agregarUtensilio').addEventListener('click', function()
     });
 });
 
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var selectElement = document.querySelector('.choices');
+        var choices = new Choices(selectElement);
+        var selectElement2 = document.querySelector('.choices2');
+        var choices2 = new Choices(selectElement2);
+    });
+
 </script>
 <script type="text/javascript">
     document.getElementById('guardarInsumosBtn').addEventListener('click', function() {
@@ -426,5 +442,4 @@ document.getElementById('agregarUtensilio').addEventListener('click', function()
 });
 
 </script>
-
      @endsection

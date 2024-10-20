@@ -7,9 +7,42 @@ use Illuminate\Http\Request;
 use App\Models\PedidoMaterial;
 use App\Models\MaterialAdicional;
 use App\Models\Utensilio;
+use App\Imports\MaterialesImport;
+use App\Imports\UtensiliosImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class MaterialAdicionalController extends Controller
 {
+
+    // Método para procesar el archivo Excel e importar los materiales
+    public function importUtensilios(Request $request)
+    {
+        // Validar el archivo subido
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls'
+        ]);
+
+        // Procesar el archivo y cargar los materiales
+        Excel::import(new UtensiliosImport, $request->file('file'));
+
+        // Redireccionar con un mensaje de éxito
+        return redirect()->route('utensilios.index')->with('success', 'Materiales importados correctamente.');
+    }
+
+    // Método para procesar el archivo Excel e importar los materiales
+    public function import(Request $request)
+    {
+        // Validar el archivo subido
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls'
+        ]);
+
+        // Procesar el archivo y cargar los materiales
+        Excel::import(new MaterialesImport, $request->file('file'));
+
+        // Redireccionar con un mensaje de éxito
+        return redirect()->route('materiales.index')->with('success', 'Materiales importados correctamente.');
+    }
 
     public function create()
     {

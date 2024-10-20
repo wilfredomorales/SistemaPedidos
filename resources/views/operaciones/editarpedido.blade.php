@@ -33,6 +33,7 @@
                               <th>Cantidad</th>
                               <th>Unidad</th>
                               <th>Pedido</th>
+                              <th>Observacion</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -45,6 +46,9 @@
                                   <td>
                                       <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control">
                                   </td>
+                                  <td>
+                                    <textarea name="pedido_obs[{{ $insumo->id }}]" class="form-control pedido-observacion-input" disabled style="white-space: normal; overflow-wrap: break-word; width: 100%; height: auto; min-height: 60px; max-width: 300px; resize: vertical;">{{ $insumo->observacion }}</textarea>
+                                </td>
                               </tr>
                           @endforeach
                       </tbody>

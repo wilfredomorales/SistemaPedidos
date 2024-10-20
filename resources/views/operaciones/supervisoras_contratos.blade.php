@@ -1,3 +1,11 @@
+<style>
+  
+  .text-decoration-underline {
+    text-decoration: underline;
+}
+
+  
+</style>
 @extends('layouts.layout')
 @section('contenido')
           <div class="card">
@@ -16,9 +24,14 @@
                           @foreach($clientes as $cliente)
                               <li class="list-group-item d-flex justify-content-between align-items-center">
                                   <div>
-                                      <input type="checkbox" name="clientes[]" value="{{ $cliente->id }}" 
-                                      {{ $cliente->idsupervisora === $supervisora->id ? 'checked' : '' }}>
-                                      {{ $cliente->nombre }}
+                                      <input type="checkbox" name="clientes[]" value="{{ $cliente->id }}"
+                                      {{ $cliente->idsupervisora === $supervisora->id ? 'checked' : '' }} 
+                                      {{ $cliente->idsupervisora && $cliente->idsupervisora !== $supervisora->id ? 'disabled' : '' }}>
+                                      
+                                      <!-- Si el cliente ya está asignado a otra supervisora, aplicar el subrayado -->
+                                      <span class="{{ $cliente->idsupervisora && $cliente->idsupervisora !== $supervisora->id ? 'text-decoration-underline' : '' }}">
+                                          {{ $cliente->nombre }}
+                                      </span>
                                   </div>
                                   @if($cliente->idsupervisora)
                                       <span class="badge badge-warning">{{ $cliente->supervisora->nombre }}</span>
@@ -32,4 +45,3 @@
           </div>
       </div>
 @endsection
-      

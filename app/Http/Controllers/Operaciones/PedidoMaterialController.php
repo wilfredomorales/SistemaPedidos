@@ -87,6 +87,17 @@ class PedidoMaterialController extends Controller
                          ->with('success', 'Pedido actualizado correctamente.');
     }
 
+    public function ver($id)
+    {
+        $pedido = PedidoMaterial::findOrFail($id);
+        // Obtener todos los materiales adicionales disponibles
+        $materialesAdicionales = MaterialAdicional::all();
+        // Obtener todos los materiales adicionales disponibles
+        $utensilios = Utensilio::all();
+        
+        return view('operaciones.verpedido', compact('pedido', 'materialesAdicionales', 'utensilios'));
+    }
+
     public function editar($id)
     {
         $pedido = PedidoMaterial::findOrFail($id);
@@ -162,9 +173,11 @@ class PedidoMaterialController extends Controller
 
         // 2. Encontrar todos los pedidos materiales de esos clientes para el mes y año seleccionados
         $pedidos = PedidoMaterial::whereIn('nombreSucursal', $clientes->pluck('nombre'))
-                    ->whereMonth('fecha', $mes)
+                    ->where('mes', $mes)
                     ->whereYear('fecha', $año)
                     ->get();
+
+        //dd($año);
 
         // 3. Asignar los pedidos a la supervisora
         foreach ($pedidos as $pedido) {
