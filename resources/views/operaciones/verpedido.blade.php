@@ -40,7 +40,7 @@
                                   <td>{{ $insumo->cantidad }}</td>
                                   <td>{{ $insumo->unidad }}</td>
                                   <td>
-                                      <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control">
+                                      <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control"data-cantidad="{{ $insumo->cantidad }}" style="{{ $insumo->pedidoextra > $insumo->cantidad ? 'color: white; background-color: red;' : ($insumo->pedidoextra < $insumo->cantidad ? 'color: white; background-color: green;' : '') }}">
                                   </td>
                                   
                                   <td>
@@ -70,6 +70,8 @@
                             <th>Artículo</th>
                             <th>Cantidad</th>
                             <th>Unidad</th>
+                            <th>Observacion</th>
+                            <th>Foto</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,6 +81,12 @@
                                 <td>{{ $material->nombre }}</td>
                                 <td>{{ $material->pivot->cantidad }}</td>
                                 <td>{{ $material->pivot->unidad }}</td>
+                                <td>{{ $material->pivot->observacion }}</td>
+                                <td>
+                                    <a href="{{ asset('storage/' . $material->pivot->foto) }}" target="_blank">
+                                        <img src="{{ asset('storage/' . $material->pivot->foto) }}" alt="Foto" width="50">
+                                    </a>
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -101,6 +109,8 @@
                               <th>Artículo</th>
                               <th>Vida Útil</th>
                               <th>Unidad</th>
+                              <th>Observacion</th>
+                              <th>Foto</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -110,6 +120,12 @@
                 <td>{{ $utensilio->nombre }}</td>
                 <td>{{ $utensilio->pivot->cantidad }}</td>
                 <td>{{ $utensilio->pivot->unidad }}</td>
+                <td>{{ $utensilio->pivot->observacion }}</td>
+                                <td>
+                                    <a href="{{ asset('storage/' . $utensilio->pivot->foto) }}" target="_blank">
+                                        <img src="{{ asset('storage/' . $utensilio->pivot->foto) }}" alt="Foto" width="50">
+                                    </a>
+                                </td>
             </tr>
         @endforeach
     </tbody>

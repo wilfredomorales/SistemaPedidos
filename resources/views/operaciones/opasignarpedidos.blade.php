@@ -288,12 +288,12 @@
                     </div>
                 </div>
 
-                <div class="card card-success">
+  <div class="card card-success">
     <div class="card-header">
         <h3 class="card-title">Pedidos Confirmados</h3>
     </div>
     <div class="card-body table-responsive p-0">
-        <table id="example4" class="table table-hover text-nowrap">
+        <table id="example1" class="table table-hover text-nowrap">
             <thead>
                 <tr>
                     <th>Supervisora</th>
@@ -351,7 +351,7 @@
         <h3 class="card-title">Pedidos Observados</h3>
     </div>
     <div class="card-body table-responsive p-0">
-        <table id="example6" class="table table-hover text-nowrap">
+        <table id="example3" class="table table-hover text-nowrap">
             <thead>
                 <tr>
                     <th>Supervisora</th>
@@ -402,6 +402,7 @@
         </table>
     </div>
 </div>
+
 
 <!-- Modales para Adjuntar PDF -->
 @foreach($pedidosConfirmados as $pedido)
@@ -466,7 +467,7 @@
                         <h3 class="card-title">Pedidos Cerrados</h3>
                     </div>
                     <div class="card-body table-responsive p-0">
-                        <table id="example6" class="table table-hover text-nowrap">
+                        <table id="example5" class="table table-hover text-nowrap">
                             <thead>
                                 <tr>
                                     <th>Supervisora</th>
@@ -483,6 +484,7 @@
                                         <td>
                                             <span class="badge badge-danger">Cerrado</span>
                                         </td>
+                                        <td></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -570,7 +572,7 @@
     $("#example3").DataTable({
       "responsive": true, "lengthChange": false, "autoWidth": false,
       "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+    }).buttons().container().appendTo('#example3_wrapper .col-md-6:eq(0)');
     $('#example4').DataTable({
       "paging": true,
       "lengthChange": false,
@@ -586,7 +588,7 @@
     $("#example5").DataTable({
       "responsive": true, "lengthChange": false, "autoWidth": false,
       "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
-    }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+    }).buttons().container().appendTo('#example5_wrapper .col-md-6:eq(0)');
     $('#example6').DataTable({
       "paging": true,
       "lengthChange": false,

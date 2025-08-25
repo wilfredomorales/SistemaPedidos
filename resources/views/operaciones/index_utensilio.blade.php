@@ -5,6 +5,18 @@
 <div class="card">
 <div class="card-body">
     <h1>UTENSILIOS</h1>
+
+    @if(session('utensiliosCreados'))
+        <div class="alert alert-success">
+            <h4><i class="fas fa-check-circle"></i> Nuevos utensilios creados:</h4>
+            <ul class="list-group">
+                @foreach(session('utensiliosCreados') as $utensilio)
+                    <li>{{ $utensilio }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <a href="{{ route('utensilios.create') }}" class="btn btn-primary">Crear Utensilio</a>
 
     <!-- Botón para cargar materiales desde un archivo Excel -->

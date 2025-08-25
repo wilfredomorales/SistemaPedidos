@@ -57,6 +57,7 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role_id' => $request->role_id, // Asignar el role_id
+            'id_userp' => 0,
         ]);
 
         return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente.');
@@ -71,16 +72,14 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|string|email|max:255|',
             'password' => 'nullable|string|min:8|confirmed',
-            'role_id' => ['required', 'exists:roles,id'], // Validar que el role_id sea válido
         ]);
 
         $user->update([
             'name' => $request->name,
             'email' => $request->email,
             'password' => $request->password ? Hash::make($request->password) : $user->password,
-             'role_id' => 1 // Asignar el role_id
         ]);
 
         return redirect()->route('users.index')->with('success', 'Usuario actualizado exitosamente.');

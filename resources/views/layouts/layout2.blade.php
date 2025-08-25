@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+
   <title>LA ESTRELLA</title>
 
   <!-- Google Font: Source Sans Pro -->
@@ -152,7 +154,12 @@
               </p>
             </a>
             <ul class="nav nav-treeview">
-              
+              <li class="nav-item">
+                <a href="{{url('supervisora/reportepedidos')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>REPORTE DE PEDIDOS</p>
+                </a>
+              </li>
             </ul>
           </li>
          

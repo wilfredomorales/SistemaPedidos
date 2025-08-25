@@ -11,7 +11,7 @@
 
 
 <br>
-        <h1 class="text-center">Pedido de Materiales</h1>
+        <h1 class="text-center">{{$pedido->id}} - Pedido de Materiales  {{$pedido->nombreSucursal}}</h1>
           <div class="card">
               <div class="card-header d-flex justify-content-between">
                   <div>
@@ -19,7 +19,7 @@
                       <p><strong>Fecha:</strong> {{ $pedido->created_at->format('d/m/Y') }}</p>
                   </div>
                   <div>
-                      <p><strong>Mes:</strong> Agosto</p>
+                      <p><strong>Mes:</strong> {{$pedido->mes}}</p>
                       <p><strong>OP-P5-R1 Rev. 0</strong></p>
                   </div>
               </div>
@@ -70,20 +70,49 @@
                 <br>
                 <!-- Materiales Adicionales -->
                 <h2>Materiales Adicionales</h2>
-                <div>
-                    <select id="materialAdicionalSelect" class="choices">
-                        @foreach($materialesAdicionales as $material)
-                            <option value="{{ $material->id }}" data-unidad="{{ $material->unidad }}">{{ $material->nombre }}</option>
-                        @endforeach
-                    </select>
-                    <input type="number" id="cantidadMaterialAdicional" placeholder="Cantidad" min="1">
-                    <span id="unidadMaterialAdicional"></span>
-                    <button id="agregarMaterialAdicional">Agregar</button>
+                <div class="container p-2">
+                    <div class="row g-2 align-items-center">
+                        <!-- Material adicional -->
+                        <div class="col-12 col-md-4">
+                            <select id="materialAdicionalSelect" class="form-select choices">
+                                @foreach($materialesAdicionales as $material)
+                                    <option value="{{ $material->id }}" data-unidad="{{ $material->unidad }}">
+                                        {{ $material->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Cantidad -->
+                        <div class="col-6 col-md-2">
+                            <input type="number" id="cantidadMaterialAdicional" class="form-control" placeholder="Cantidad" min="1">
+                        </div>
+
+                        <!-- Unidad -->
+                        <div class="col-6 col-md-2">
+                            <span id="unidadMaterialAdicional" class="fw-bold"></span>
+                        </div>
+
+                        <!-- Observaciones -->
+                        <div class="col-12">
+                            <textarea id="observacionesMaterialAdicional" class="form-control" placeholder="Observaciones (opcional)" rows="2"></textarea>
+                        </div>
+
+                        <!-- Subir Foto -->
+                        <div class="col-12">
+                            <input type="file" id="fotoMaterialAdicional" class="form-control" accept="image/*">
+                        </div>
+
+                        <!-- Botón agregar -->
+                        <div class="col-12 text-end">
+                            <button id="agregarMaterialAdicional" class="btn btn-primary w-100 w-md-auto mt-2">Agregar</button>
+                        </div>
+                    </div>
                 </div>
+
                
                   
                 <!-- Tabla de MATERIALES ADICIONALES -->
-                <h4 class="text-center">MATERIALES ADICIONALES</h4>
                 <table id="tablaMateriales" class="table table-bordered">
                     <thead class="thead-dark">
                         <tr>
@@ -91,6 +120,9 @@
                             <th>Artículo</th>
                             <th>Cantidad</th>
                             <th>Unidad</th>
+                            <th>Observaciones</th>
+                            <th>foto</th>
+                            <th>Opciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -100,6 +132,20 @@
                                 <td>{{ $material->nombre }}</td>
                                 <td>{{ $material->pivot->cantidad }}</td>
                                 <td>{{ $material->pivot->unidad }}</td>
+                                <td>
+                                    {{ $material->pivot->observacion}}
+                                </td>
+                                <td>
+                                    <a href="{{ asset('storage/' . $material->pivot->foto) }}" target="_blank">
+                                        <img src="{{ asset('storage/' . $material->pivot->foto) }}" alt="Foto" width="50">
+                                    </a>
+                                </td>
+                                <td>
+                                    <button type="button"
+                                            class="btn btn-danger btn-eliminar-material"
+                                            data-pedido-id = "{{$pedido->id}}"
+                                            data-material-id = "{{$material->id}}" >
+                                    X</button></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -112,16 +158,47 @@
 
                 <!-- Utensilios -->
                 <h2>Utensilios</h2>
-                <div>
-                    <select id="utensilioSelect" class="choices2">
-                        @foreach($utensilios as $utensilio)
-                            <option value="{{ $utensilio->id }}" data-unidad="{{ $utensilio->unidad }}">{{ $utensilio->nombre }}</option>
-                        @endforeach
-                    </select>
-                    <input type="number" id="cantidadUtensilio" placeholder="Cantidad" min="1">
-                    <span id="unidadUtensilio"></span>
-                    <button id="agregarUtensilio">Agregar</button>
-                </div>
+<div class="container p-2">
+    <div class="row g-2 align-items-center">
+        <!-- Utensilio -->
+        <div class="col-12 col-md-4">
+            <select id="utensilioSelect" class="form-select choices2">
+                @foreach($utensilios as $utensilio)
+                    <option value="{{ $utensilio->id }}" data-unidad="{{ $utensilio->unidad }}">
+                        {{ $utensilio->nombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <!-- Cantidad -->
+        <div class="col-6 col-md-2">
+            <input type="number" id="cantidadUtensilio" class="form-control" placeholder="Cantidad" min="1">
+        </div>
+
+        <!-- Unidad -->
+        <div class="col-6 col-md-2">
+            <span id="unidadUtensilio" class="fw-bold"></span>
+        </div>
+
+        <!-- Observaciones -->
+        <div class="col-12">
+            <textarea id="observacionesUtensilio" class="form-control" placeholder="Observaciones (opcional)" rows="2"></textarea>
+        </div>
+
+        <!-- Subir Foto -->
+        <div class="col-12">
+            <input type="file" id="fotoUtensilio" class="form-control" accept="image/*">
+        </div>
+
+        <!-- Botón agregar -->
+        <div class="col-12 text-end">
+            <button id="agregarUtensilio" class="btn btn-primary w-100 w-md-auto mt-2">Agregar</button>
+        </div>
+    </div>
+</div>
+
+
                 
 
 
@@ -134,6 +211,9 @@
                               <th>Artículo</th>
                               <th>Vida Útil</th>
                               <th>Unidad</th>
+                              <th>Observaciones</th>
+                              <th>Foto</th>
+                              <th>Opciones</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -143,6 +223,20 @@
                 <td>{{ $utensilio->nombre }}</td>
                 <td>{{ $utensilio->pivot->cantidad }}</td>
                 <td>{{ $utensilio->pivot->unidad }}</td>
+                <td>
+                    {{ $utensilio->pivot->observacion}}
+                </td>
+                <td>
+                    <a href="{{ asset('storage/' . $utensilio->pivot->foto) }}" target="_blank">
+                        <img src="{{ asset('storage/' . $utensilio->pivot->foto) }}" alt="Foto" width="50">
+                    </a>
+                </td>
+                <td>
+                                    <button type="button"
+                                            class="btn btn-danger btn-eliminar-utensilio"
+                                            data-pedido-id = "{{$pedido->id}}"
+                                            data-utensilio-id = "{{$utensilio->id}}" >
+                                    X</button></td>
             </tr>
         @endforeach
     </tbody>
@@ -225,6 +319,7 @@ document.getElementById('agregarMaterialAdicional').addEventListener('click', fu
 </script>
 
 <script type="text/javascript">
+    /*
     document.getElementById('agregarMaterialAdicional').addEventListener('click', function() {
     event.preventDefault(); // Evitar la recarga de la página
 
@@ -270,7 +365,106 @@ document.getElementById('agregarMaterialAdicional').addEventListener('click', fu
     .catch(error => {
         console.error('Error:', error);
     });
+});*/
+
+
+    document.getElementById('agregarMaterialAdicional').addEventListener('click', function(event) {
+    event.preventDefault(); // Evitar la recarga de la página
+
+    let materialId = document.getElementById('materialAdicionalSelect').value;
+    let cantidad = document.getElementById('cantidadMaterialAdicional').value;
+    let observaciones = document.getElementById('observacionesMaterialAdicional').value;
+    let foto = document.getElementById('fotoMaterialAdicional').files[0]; // archivo
+
+    // Usamos FormData para enviar texto + archivo
+    let formData = new FormData();
+    formData.append('material_adicional_id', materialId);
+    formData.append('cantidad', cantidad);
+    formData.append('observaciones', observaciones);
+    if (foto) {
+        formData.append('foto', foto);
+    }
+
+    fetch(`/pedido-material/{{ $pedido->id }}/agregar-material`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let materialesTableBody = document.querySelector('#tablaMateriales tbody');
+            let index = materialesTableBody.querySelectorAll('tr').length + 1;
+
+            // Crear fila con botón eliminar
+            let newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${index}</td>
+                <td>${data.material.nombre}</td>
+                <td>${cantidad}</td>
+                <td>${data.material.unidad}</td>
+                <td>${observaciones || '-'}</td>
+                <td>
+                    ${foto ? `<a href="${data.material.foto_url}" target="_blank" style="display: inline-block;">
+                        <img src="${data.material.foto_url}" alt="Foto" width="50">
+                    </a>` : ''}
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-eliminar-material"
+                        data-material-id="${materialId}" data-pedido-id="{{ $pedido->id }}">X</button>
+                </td>
+            `;
+
+            materialesTableBody.appendChild(newRow);
+
+
+
+            // Reasignar evento al nuevo botón de eliminar
+            newRow.querySelector('.btn-eliminar-material').addEventListener('click', function () {
+                const pedidoId = this.dataset.pedidoId;
+                const materialId = this.dataset.materialId;
+
+                if (confirm('¿Estás seguro de eliminar este material adicional?')) {
+                    fetch(`/pedido/${pedidoId}/material-adicional/${materialId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json',
+                        },
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.closest('tr').remove(); // eliminar fila de la tabla
+                        } else {
+                            alert('Error al eliminar');
+                        }
+                    });
+                }
+            });
+
+
+            // Limpiar inputs
+            document.getElementById('materialAdicionalSelect').value = '';
+            document.getElementById('cantidadMaterialAdicional').value = '';
+            document.getElementById('unidadMaterialAdicional').textContent = '';
+            document.getElementById('observacionesMaterialAdicional').value = '';
+            document.getElementById('fotoMaterialAdicional').value = '';
+
+        } else {
+            console.error('Error al agregar el material adicional:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
 });
+
+
+
+
 
 // Actualiza el campo de unidad cada vez que se selecciona un material
 document.getElementById('materialAdicionalSelect').addEventListener('change', function() {
@@ -280,48 +474,99 @@ document.getElementById('materialAdicionalSelect').addEventListener('change', fu
 });
 
 
-document.getElementById('agregarUtensilio').addEventListener('click', function() {
+document.getElementById('agregarUtensilio').addEventListener('click', function(event) {
     event.preventDefault(); // Evitar la recarga de la página
+
     let utensilioId = document.getElementById('utensilioSelect').value;
     let cantidad = document.getElementById('cantidadUtensilio').value;
     let unidad = document.getElementById('unidadUtensilio').textContent;
+    let observaciones = document.getElementById('observacionesUtensilio')?.value || '';
+    let fotoFile = document.getElementById('fotoUtensilio')?.files[0] || null;
+
+    let formData = new FormData();
+    formData.append('utensilio_id', utensilioId);
+    formData.append('cantidad', cantidad);
+    formData.append('observaciones', observaciones);
+    if (fotoFile) {
+        formData.append('foto', fotoFile);
+    }
 
     fetch(`/pedido-material/{{ $pedido->id }}/agregar-utensilio`, {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            'X-CSRF-TOKEN': '{{ csrf_token() }}' // Importante: no poner Content-Type
         },
-        body: JSON.stringify({ utensilio_id: utensilioId, cantidad: cantidad })
+        body: formData
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            // Obtener el cuerpo de la tabla de utensilios
             let utensiliosTableBody = document.querySelector('#tablaUtensilios tbody');
 
-            // Crear una nueva fila en la tabla con los datos del nuevo utensilio
-            let newRow = `
-                <tr>
-                    <td>${utensiliosTableBody.querySelectorAll('tr').length + 1}</td>
-                    <td>${data.utensilio.nombre}</td>
-                    <td>${cantidad}</td>
-                    <td>${data.utensilio.unidad}</td>
-                </tr>
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${utensiliosTableBody.querySelectorAll('tr').length + 1}</td>
+                <td>${data.utensilio.nombre}</td>
+                <td>${cantidad}</td>
+                <td>${data.utensilio.unidad}</td>
+                <td>${observaciones || '-'}</td>
+                <td>
+                    ${data.utensilio.foto_url 
+                        ? `<a href="${data.utensilio.foto_url}" target="_blank" style="display:inline-block;">
+                            <img src="${data.utensilio.foto_url}" alt="Foto" width="50">
+                           </a>` 
+                        : ''
+                    }
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-eliminar-utensilio"
+                        data-utensilio-id="${utensilioId}" data-pedido-id="{{ $pedido->id }}">X</button>
+                </td>
             `;
 
-            // Insertar la nueva fila al final del tbody
-            utensiliosTableBody.insertAdjacentHTML('beforeend', newRow);
+            utensiliosTableBody.appendChild(tr);
 
-            // Limpiar los campos de entrada
+            // Evento para eliminar utensilio
+            const botonEliminar = tr.querySelector('.btn-eliminar-utensilio');
+            botonEliminar.addEventListener('click', function () {
+                const pedidoId = this.dataset.pedidoId;
+                const utensilioId = this.dataset.utensilioId;
+
+                if (confirm('¿Estás seguro de eliminar este utensilio?')) {
+                    fetch(`/pedido/${pedidoId}/utensilio/${utensilioId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json',
+                        },
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.closest('tr').remove();
+                        } else {
+                            alert('Error al eliminar');
+                        }
+                    });
+                }
+            });
+
+            // Limpiar campos
             document.getElementById('utensilioSelect').value = '';
             document.getElementById('cantidadUtensilio').value = '';
+            if (document.getElementById('observacionesUtensilio')) {
+                document.getElementById('observacionesUtensilio').value = '';
+            }
+            if (document.getElementById('fotoUtensilio')) {
+                document.getElementById('fotoUtensilio').value = '';
+            }
         }
-     })
+    })
     .catch(error => {
         console.error('Error al agregar el utensilio:', error);
     });
 });
+
 
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -442,4 +687,67 @@ document.getElementById('agregarUtensilio').addEventListener('click', function()
 });
 
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const botones = document.querySelectorAll('.btn-eliminar-material');
+
+        botones.forEach(boton => {
+            boton.addEventListener('click', function () {
+                const pedidoId = this.dataset.pedidoId;
+                const materialId = this.dataset.materialId;
+
+                if (confirm('¿Estás seguro de eliminar este material adicional?')) {
+                    fetch(`/pedido/${pedidoId}/material-adicional/${materialId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json',
+                        },
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.closest('tr').remove(); // eliminar fila de la tabla
+                        } else {
+                            alert('Error al eliminar');
+                        }
+                    });
+                }
+            });
+        });
+    });
+
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const botones = document.querySelectorAll('.btn-eliminar-utensilio');
+
+        botones.forEach(boton => {
+            boton.addEventListener('click', function () {
+                const pedidoId = this.dataset.pedidoId;
+                const utensilioId = this.dataset.utensilioId;
+
+                if (confirm('¿Estás seguro de eliminar este utensilio?')) {
+                    fetch(`/pedido/${pedidoId}/utensilio/${utensilioId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json',
+                        },
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.closest('tr').remove(); // eliminar fila de la tabla
+                        } else {
+                            alert('Error al eliminar');
+                        }
+                    });
+                }
+            });
+        });
+    });
+</script>
+
      @endsection

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Operaciones;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+use DB;
 use App\Models\PedidoMaterial;
 use App\Models\MaterialAdicional;
 use App\Models\Utensilio;
@@ -17,6 +18,30 @@ use App\Imports\PedidosImport;
 
 class PedidoMaterialController extends Controller
 {
+
+     public function destroyUtensilio($pedidoId, $utensilioId)
+    {
+        // Obtener el pedido y desvincular el utensilio
+        $pedido = PedidoMaterial::findOrFail($pedidoId);
+
+        if ($pedido->utensilios()->detach($utensilioId)) {
+            return redirect()->back()->with('success', 'Utensilio eliminado exitosamente.');
+        }
+
+        return redirect()->back()->with('error', 'No se pudo eliminar el material adicional.');
+    }
+
+    public function destroyMaterialAdicional($pedidoId, $materialId)
+    {
+        // Obtener el pedido y desvincular el material adicional
+        $pedido = PedidoMaterial::findOrFail($pedidoId);
+
+        if ($pedido->materialesAdicionales()->detach($materialId)) {
+            return redirect()->back()->with('success', 'Material adicional eliminado exitosamente.');
+        }
+
+        return redirect()->back()->with('error', 'No se pudo eliminar el material adicional.');
+    }
 
     public function adjuntarPdf(Request $request, $pedidoId)
     {
@@ -106,7 +131,34 @@ class PedidoMaterialController extends Controller
         // Obtener todos los materiales adicionales disponibles
         $utensilios = Utensilio::all();
         
-        return view('operaciones.editarpedido', compact('pedido', 'materialesAdicionales', 'utensilios'));
+
+        //La union con insumo fue cambiado a materiales_adicionales por que la lista de materiales_adicionales son los insumos
+        $total_insumos = PedidoMaterial::where('pedidomaterial.id', $id)
+                    ->leftJoin('insumos', 'insumos.pedido', '=', 'pedidomaterial.id') // Unir insumos por pedido
+                    ->leftJoin('materiales_adicionales', 'insumos.articulo', '=', 'materiales_adicionales.nombre') // Unir la tabla maestra insumo
+                    ->select( 
+                        DB::raw('SUM(insumos.pedidoextra * materiales_adicionales.monto) as total_insumos') // Total de insumos
+                    )
+                    ->first();
+
+        $total_materialadi = PedidoMaterial::where('pedidomaterial.id', $id)
+                    ->leftJoin('pedido_material_add', 'pedido_material_add.pedido_material_id', '=', 'pedidomaterial.id')
+                     ->leftJoin('materiales_adicionales', 'materiales_adicionales.id', '=', 'pedido_material_add.material_adicional_id')
+                    ->select(
+                        DB::raw('SUM(pedido_material_add.cantidad * materiales_adicionales.monto) as total_materialadi') // Total de materiales
+                    )
+                    ->first();
+
+        $total_utensilios = PedidoMaterial::where('pedidomaterial.id', $id)
+                    ->leftJoin('pedido_utensilio_add', 'pedido_utensilio_add.pedido_material_id', '=', 'pedidomaterial.id')
+                     ->leftJoin('utensilios', 'utensilios.id', '=', 'pedido_utensilio_add.utensilio_id')
+                    ->select(
+                        DB::raw('SUM(pedido_utensilio_add.cantidad * utensilios.monto) as total_utensilios') // Total de materiales
+                    )
+                    ->first();
+
+
+        return view('operaciones.editarpedido', compact('pedido', 'materialesAdicionales', 'utensilios', 'total_insumos', 'total_materialadi', 'total_utensilios'));
     }
     public function cerrar($id)
     {

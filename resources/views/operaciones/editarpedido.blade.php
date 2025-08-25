@@ -18,8 +18,17 @@
                       <p><strong>Fecha:</strong> {{ $pedido->created_at->format('d/m/Y') }}</p>
                   </div>
                   <div>
-                      <p><strong>Mes:</strong> Agosto</p>
+                      <p><strong>Mes:</strong> </p>
                       <p><strong>OP-P5-R1 Rev. 0</strong></p>
+                  </div>
+                  <div>
+                      <p><strong>COSTO TOTAL DEL PEDIDO</strong> </p>
+                      <p>
+                        <strong>
+                            {{ ($total_insumos->total_insumos ?? 0) + ($total_materialadi->total_materialadi ?? 0) + ($total_utensilios->total_utensilios ?? 0) }}
+                        </strong>
+                    </p>
+
                   </div>
               </div>
               <div class="card-body">
@@ -44,7 +53,7 @@
                                   <td>{{ $insumo->cantidad }}</td>
                                   <td>{{ $insumo->unidad }}</td>
                                   <td>
-                                      <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control">
+                                      <input type="number" required name="pedido_insumos[{{ $insumo->id }}]" value="{{ $insumo->pedidoextra }}" class="form-control"data-cantidad="{{ $insumo->cantidad }}" style="{{ $insumo->pedidoextra > $insumo->cantidad ? 'color: white; background-color: red;' : ($insumo->pedidoextra < $insumo->cantidad ? 'color: white; background-color: green;' : '') }}">
                                   </td>
                                   <td>
                                     <textarea name="pedido_obs[{{ $insumo->id }}]" class="form-control pedido-observacion-input" disabled style="white-space: normal; overflow-wrap: break-word; width: 100%; height: auto; min-height: 60px; max-width: 300px; resize: vertical;">{{ $insumo->observacion }}</textarea>
@@ -85,6 +94,7 @@
                             <th>Artículo</th>
                             <th>Cantidad</th>
                             <th>Unidad</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -94,6 +104,15 @@
                                 <td>{{ $material->nombre }}</td>
                                 <td>{{ $material->pivot->cantidad }}</td>
                                 <td>{{ $material->pivot->unidad }}</td>
+                                <td>
+                                <form action="{{ route('materialesAdicionales.destroy', ['pedido' => $pedido->id, 'material' => $material->id]) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Está seguro de que desea eliminar este material adicional?')">
+                                        X
+                                    </button>
+                                </form>
+                            </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -128,6 +147,7 @@
                               <th>Artículo</th>
                               <th>Vida Útil</th>
                               <th>Unidad</th>
+                              <th>Acciones</th>
                           </tr>
                       </thead>
                       <tbody>
@@ -137,6 +157,15 @@
                 <td>{{ $utensilio->nombre }}</td>
                 <td>{{ $utensilio->pivot->cantidad }}</td>
                 <td>{{ $utensilio->pivot->unidad }}</td>
+                <td>
+                    <form action="{{ route('Utensilios.destroy', ['pedido' => $pedido->id, 'utensilio' => $utensilio->id]) }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Está seguro de que desea eliminar este utensilio?')">
+                            X
+                        </button>
+                    </form>
+                </td>
             </tr>
         @endforeach
     </tbody>

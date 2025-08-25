@@ -138,7 +138,7 @@
             <ul class="nav nav-treeview">
               
               <li class="nav-item">
-                <a href="pages/layout/top-nav-sidebar.html" class="nav-link">
+                <a href="{{url('supervisora/pedidos')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
                   <p>PEDIDO DE MATERIAL</p>
                 </a>
@@ -154,7 +154,16 @@
                 <i class="right fas fa-angle-left"></i>
               </p>
             </a>
-            
+            <ul class="nav nav-treeview">
+              
+              <li class="nav-item">
+                <a href="{{url('supervisora/reportepedidos')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>REPORTE DE PEDIDOS</p>
+                </a>
+              </li>
+              
+            </ul>
           </li>
           <li class="nav-item">
             <a href="#" class="nav-link">

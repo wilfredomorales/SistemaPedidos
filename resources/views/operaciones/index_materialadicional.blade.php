@@ -5,6 +5,21 @@
 <div class="card">
 <div class="card-body">
     <h1>Materiales Adicionales</h1>
+    @if(session('materialesCreados'))
+        <div class="alert alert-success mt-3">
+            <h4><i class="fas fa-check-circle"></i> Materiales adicionales creados:</h4>
+            <ul class="list-group">
+                @foreach(session('materialesCreados') as $material)
+                    <li>
+                        <strong>Código:</strong> {{ $material['codigo'] }} <br>
+                        <strong>Nombre:</strong> {{ $material['nombre'] }}
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+<br>
     <a href="{{ route('materiales.create') }}" class="btn btn-primary">Crear Material</a>
     <!-- Botón para cargar materiales desde un archivo Excel -->
         <button type="button" class="btn btn-success" data-toggle="modal" data-target="#modalUploadExcel">Cargar Materiales</button>

@@ -184,7 +184,24 @@
               </p>
             </a>
             <ul class="nav nav-treeview">
-              
+              <li class="nav-item">
+                <a href="{{url('reportes/controldec')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>CONTROL DE COMPENSACIONES</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/pedidodem')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>PEDIDO DE MATERIAL</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('#')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>MATERIAL ADICIONAL</p>
+                </a>
+              </li>
             </ul>
           </li>
           <li class="nav-item">
@@ -265,40 +282,83 @@
       <div class="container-fluid">
         <div class="row">
           <div class="col-12">
-            
+            @if(session('contratosNoEncontrados'))
+              <div class="alert alert-warning mt-3">
+                  <h4><i class="fas fa-exclamation-triangle"></i> Contratos no encontrados:</h4>
+                  <ul class="list-group">
+                      @foreach(session('contratosNoEncontrados') as $contrato)
+                          <li class="list-group-item">{{ $contrato }}</li>
+                      @endforeach
+                  </ul>
+              </div>
+            @endif
+
             <div class="card">
               <div class="card-header">
                 <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#nuevoClienteModal">NUEVO CLIENTE</button>
                 
-                <!-- Botón para abrir el modal -->
-<button type="button" class="btn btn-success" data-toggle="modal" data-target="#uploadExcelModal">
-    Agregar desde Excel
-</button>
+          <!-- Botón para abrir el modal -->
+          <button type="button" class="btn btn-success" data-toggle="modal" data-target="#uploadExcelModal">
+              Agregar desde Excel
+          </button>
 
-<!-- Modal -->
-<div class="modal fade" id="uploadExcelModal" tabindex="-1" aria-labelledby="uploadExcelModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="uploadExcelModalLabel">Subir archivo Excel</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <!-- Contenido del modal -->
-        <form action="{{ url('operaciones/clientes/upload') }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          <div class="form-group">
-            <label for="excelFile">Seleccionar archivo Excel</label>
-            <input type="file" class="form-control" id="excel_file" name="excel_file" required>
+          <!-- Modal -->
+          <div class="modal fade" id="uploadExcelModal" tabindex="-1" aria-labelledby="uploadExcelModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="uploadExcelModalLabel">Subir archivo Excel</h5>
+                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <!-- Contenido del modal -->
+                  <form action="{{ url('operaciones/clientes/upload') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="form-group">
+                      <label for="excelFile">Seleccionar archivo Excel</label>
+                      <input type="file" class="form-control" id="excel_file" name="excel_file" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Subir</button>
+                  </form>
+                </div>
+              </div>
+            </div>
           </div>
-          <button type="submit" class="btn btn-primary">Subir</button>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
+
+
+          <!-- Cargar presupuesto desde Excel -->
+          <button type="button" class="btn btn-success" data-toggle="modal" data-target="#PresupuestosModal">
+              Cargar Presupuestos
+          </button>
+
+          <!-- Modal para Cargar Presupuestos -->
+          <div class="modal fade" id="PresupuestosModal" tabindex="-1" aria-labelledby="PresupuestosModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="PresupuestosModalModalLabel">Subir Presupuestos</h5>
+                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <!-- Contenido del modal -->
+                  <form action="{{ url('operaciones/clientes/uploadPresupuesto') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="form-group">
+                      <label for="excelFile">Seleccionar archivo Excel</label>
+                      <input type="file" class="form-control" id="excel_file" name="excel_file" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Subir</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
 
 
               </div>

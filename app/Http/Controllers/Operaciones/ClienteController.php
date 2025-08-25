@@ -8,9 +8,46 @@ use App\Models\Cliente;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\ClientesImport;
+use App\Imports\AsignarImport;
+use App\Imports\PresupuestoImport;
 
 class ClienteController extends Controller
 {
+
+    public function uploadPresupuesto(Request $request)
+    {
+        // Validar el archivo Excel directamente en la función
+        $request->validate([
+            'excel_file' => 'required|mimes:xlsx,xls'
+        ]);
+
+        // Importar el archivo Excel usando la clase ClientesImport
+        Excel::import(new PresupuestoImport, $request->file('excel_file'));
+
+        return redirect()->back()->with('success', 'Clientes cargados exitosamente desde el Excel.');
+    }
+
+    public function asignarExcel(Request $request)
+    {
+        // Validar el archivo Excel directamente en la función
+        $request->validate([
+            'archivoExcel' => 'required|mimes:xlsx,xls'
+        ]);
+
+        // Importar el archivo Excel usando la clase ClientesImport
+        Excel::import(new AsignarImport, $request->file('archivoExcel'));
+
+        // Obtener los no encontrados
+        $clientesNoEncontrados = AsignarImport::getClientesNoEncontrados();
+        $supervisorasNoEncontradas = AsignarImport::getSupervisorasNoEncontradas();
+
+
+        return redirect()->back()->with([
+            'success' => 'Contratos asignados exitosamente.',
+            'clientesNoEncontrados' => $clientesNoEncontrados,
+            'supervisorasNoEncontradas' => $supervisorasNoEncontradas,
+        ]);
+    }
 
     public function uploadExcel(Request $request)
     {

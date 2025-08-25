@@ -13,6 +13,19 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+
+
+
+Route::get('reportes/controldec', [App\Http\Controllers\Operaciones\ReportesController::class, 'controldec'])->name('reportes.controldec');
+Route::get('reportes/pedidodem', [App\Http\Controllers\Operaciones\ReportesController::class, 'pedidodem'])->name('reportes.pedidodem');
+Route::get('reportes/materialadi', [App\Http\Controllers\Operaciones\ReportesController::class, 'materialadi'])->name('reportes.materialadi');
+
+Route::post('reportes/controldeccargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'controldeccargar'])->name('reportes.controldeccargar');
+Route::post('reportes/pedidodemcargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'pedidodemcargar'])->name('reportes.pedidodemcargar');
+Route::post('reportes/materialadicargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'materialadicargar'])->name('reportes.materialadicargar');
+
+
+
 Route::post('/materiales/import', [App\Http\Controllers\Operaciones\MaterialAdicionalController::class, 'import'])->name('materiales.import');
 Route::post('/utensilios/import', [App\Http\Controllers\Operaciones\MaterialAdicionalController::class, 'importUtensilios'])->name('utensilios.import');
 
@@ -29,6 +42,7 @@ Route::post('/supervisora/pedidos/{id}/guardar-insumos', [App\Http\Controllers\S
 
 //Route::post('/clientes/upload-excel', [ClienteController::class, 'uploadExcel'])->name('clientes.uploadExcel');
 Route::post('/operaciones/clientes/upload', [App\Http\Controllers\Operaciones\ClienteController::class, 'uploadExcel'])->name('clientes.upload');
+Route::post('/operaciones/clientes/uploadPresupuesto', [App\Http\Controllers\Operaciones\ClienteController::class, 'uploadPresupuesto'])->name('clientes.uploadPresupuesto');
 
 
 
@@ -110,6 +124,12 @@ Route::delete('operaciones/clientes/{id}', [ClienteController::class, 'destroy']
 
 use App\Http\Controllers\Operaciones\PedidoMaterialController;
 Route::post('operaciones/pedidos/upload', [PedidoMaterialController::class, 'upload'])->name('operaciones.pedidos.upload');
+
+
+/*ASIGNAR CONTRATOS MEDIANTE EXCEL*/
+Route::post('operaciones/cliente/asignarExcel', [ClienteController::class, 'asignarExcel'])->name('operaciones.cliente.asignarExcel');
+
+
 Route::get('operaciones/pedidomaterial/{id}', [PedidoMaterialController::class, 'show'])->name('operaciones.pedidomaterial.show');
 Route::get('operaciones/pedidomaterial/{id}/edit', [PedidoMaterialController::class, 'edit'])->name('operaciones.pedidomaterial.edit');
 Route::delete('operaciones/pedidomaterial/{id}', [PedidoMaterialController::class, 'destroy'])->name('operaciones.pedidomaterial.destroy');
@@ -170,6 +190,13 @@ Route::post('supervisoras/{id}/contratos', [SupervisoraController::class, 'asign
 /*SUPERVISORA*/
 use App\Http\Controllers\Supervisora\SPedidoMaterialController;
 
+
+Route::get('supervisora/reportepedidos', [SPedidoMaterialController::class, 'reportepedidos'])->name('supervisora.reportepedidos');
+Route::get('supervisora/reportesupervisora', [SPedidoMaterialController::class, 'reportesupervisora'])->name('supervisora.reportesupervisora');
+
+//reportes en pdf de la supervisora
+Route::get('/pedido/{id}/descargar-pdf', [SPedidoMaterialController::class, 'descargarPDF'])->name('pedido.descargar.pdf');
+
 Route::get('supervisora/pedidos', [SPedidoMaterialController::class, 'index'])->name('supervisora.pedidos.index');
 
 
@@ -192,3 +219,16 @@ Route::post('/buscar-firma', [SPedidoMaterialController::class, 'buscarFirma'])-
 Route::get('/supervisor/pedidomaterial', function(){
     return view('suppedidomaterial');
 });
+
+
+/*ELIMINAR MATERIAL ADICIONAL - SUPERVISORA*/
+Route::delete('/pedido/{pedido}/material-adicional/{material}', [SPedidoMaterialController::class, 'eliminarMaterialAdicional'])->name('pedido.material_adicional.eliminar');
+
+/*ELIMINAR UTENSILIO - SUPERVISORA*/
+Route::delete('/pedido/{pedido}/utensilio/{utensilio}', [SPedidoMaterialController::class, 'eliminarUtensilio'])->name('pedido.utensilio.eliminar');
+
+//Route::post('/supervisora/pedidos/{id}/guardar-insumos', [App\Http\Controllers\Supervisora\SPedidoMaterialController::class, 'guardarInsumos'])->name('supervisora.pedidos.guardarInsumos');
+
+
+Route::delete('/pedidos/{pedido}/materiales/{material}', [PedidoMaterialController::class, 'destroyMaterialAdicional'])->name('materialesAdicionales.destroy');
+Route::delete('/pedidos/{pedido}/utensilios/{utensilio}', [PedidoMaterialController::class, 'destroyUtensilio'])->name('Utensilios.destroy');

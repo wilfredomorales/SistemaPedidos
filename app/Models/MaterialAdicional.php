@@ -11,7 +11,7 @@ class MaterialAdicional extends Model
 
     protected $table = 'materiales_adicionales';
 
-    protected $fillable = ['nombre', 'unidad', 'monto'];
+    protected $fillable = ['codigo', 'nombre', 'unidad', 'monto'];
 
     public function pedidos()
     {

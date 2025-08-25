@@ -25,16 +25,20 @@ class PedidoMaterial extends Model
     {
         return $this->belongsTo(Supervisora::class);
     }
+    public function cliente()
+    {
+        return $this->belongsTo(Cliente::class);
+    }
     public function materialesAdicionales()
     {
         return $this->belongsToMany(MaterialAdicional::class, 'pedido_material_add')
-                    ->withPivot('cantidad', 'unidad');
+                    ->withPivot('cantidad', 'unidad', 'observacion', 'foto');
     }
 
     public function utensilios()
     {
         return $this->belongsToMany(Utensilio::class, 'pedido_utensilio_add')
-                    ->withPivot('cantidad', 'unidad');
+                    ->withPivot('cantidad', 'unidad', 'observacion', 'foto');
     }
 
 }

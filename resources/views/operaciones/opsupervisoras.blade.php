@@ -260,9 +260,48 @@
     <section class="content">
       <div class="container-fluid">
           <div class="row">
+@if(session('clientesNoEncontrados') || session('supervisorasNoEncontradas'))
+    <div class="alert alert-danger p-4">
+        <h4><i class="fas fa-exclamation-circle"></i> Atención:</h4>
+        <p>Los siguientes datos no se encontraron y no fueron procesados:</p>
+
+        @if(session('clientesNoEncontrados'))
+            <h5 class="mt-3"><i class="fas fa-user-slash"></i> Clientes no encontrados:</h5>
+            <ul class="list-group mb-3">
+                @foreach(session('clientesNoEncontrados') as $cliente)
+                    <li class="list-group-item list-group-item-warning">
+                        {{ $cliente }}
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+
+        @if(session('supervisorasNoEncontradas'))
+            <h5 class="mt-3"><i class="fas fa-user-tag"></i> Supervisoras no encontradas:</h5>
+            <ul class="list-group">
+                @foreach(session('supervisorasNoEncontradas') as $supervisora)
+                    <li class="list-group-item list-group-item-danger">
+                        {{ $supervisora }}
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+@endif
+
+            
               <div class="col-md-12">
-                  <h1 class="mb-3">Lista de Supervisoras</h1>
                   
+                  <h2>Asignar contratos con Excel</h2>
+                  <form action="{{ route('operaciones.cliente.asignarExcel') }}" method="POST" enctype="multipart/form-data">
+                      @csrf
+                      <div class="form-group">
+                          <label for="archivoExcel">Seleccione el archivo Excel:</label>
+                          <input type="file" class="form-control" id="archivoExcel" name="archivoExcel" required>
+                      </div>
+                      <button type="submit" class="btn btn-primary">Subir</button>
+                  </form>
+                  <br>
 
                   @if (session('success'))
                       <div class="alert alert-success">

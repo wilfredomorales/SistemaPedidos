@@ -290,32 +290,30 @@
       <div class="container-fluid">
         <div class="row">
           <div class="col-12">
-            
             <div class="card">
               <div class="container mt-2">
                   <h2>Subir Pedido de Material</h2>
                   <form action="{{ route('operaciones.pedidos.upload') }}" method="POST" enctype="multipart/form-data">
                       @csrf
-
                       <!-- Selección de mes -->
-    <div class="form-group">
-        <label for="mesSelect">Seleccionar Mes:</label>
-        <select id="mesSelect" name="mes" class="form-control" required>
-            <option value="">Seleccione un mes</option>
-            <option value="Enero">Enero</option>
-            <option value="Febrero">Febrero</option>
-            <option value="Marzo">Marzo</option>
-            <option value="Abril">Abril</option>
-            <option value="Mayo">Mayo</option>
-            <option value="Junio">Junio</option>
-            <option value="Julio">Julio</option>
-            <option value="Agosto">Agosto</option>
-            <option value="Septiembre">Septiembre</option>
-            <option value="Octubre">Octubre</option>
-            <option value="Noviembre">Noviembre</option>
-            <option value="Diciembre">Diciembre</option>
-        </select>
-    </div>
+                      <div class="form-group">
+                          <label for="mesSelect">Seleccionar Mes:</label>
+                          <select id="mesSelect" name="mes" class="form-control" required>
+                              <option value="">Seleccione un mes</option>
+                              <option value="Enero">Enero</option>
+                              <option value="Febrero">Febrero</option>
+                              <option value="Marzo">Marzo</option>
+                              <option value="Abril">Abril</option>
+                              <option value="Mayo">Mayo</option>
+                              <option value="Junio">Junio</option>
+                              <option value="Julio">Julio</option>
+                              <option value="Agosto">Agosto</option>
+                              <option value="Septiembre">Septiembre</option>
+                              <option value="Octubre">Octubre</option>
+                              <option value="Noviembre">Noviembre</option>
+                              <option value="Diciembre">Diciembre</option>
+                          </select>
+                      </div>
                       <div class="form-group">
                           <label for="archivoExcel">Seleccione el archivo Excel:</label>
                           <input type="file" class="form-control" id="archivoExcel" name="archivoExcel" required>

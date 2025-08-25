@@ -29,7 +29,7 @@
                           <input type="text" class="form-control" id="nitCliente" name="nit" value="{{ $cliente->nit }}" required>
                       </div>
                       <div class="form-group">
-                          <label for="responsableCliente">NIT</label>
+                          <label for="responsableCliente">Responsable</label>
                           <input type="text" class="form-control" id="responsableCliente" name="responsable" value="{{ $cliente->responsable }}" required>
                       </div>
                       <div class="form-group">
