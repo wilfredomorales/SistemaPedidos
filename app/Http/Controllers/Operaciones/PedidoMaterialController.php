@@ -93,6 +93,33 @@ class PedidoMaterialController extends Controller
         return response()->json(['count' => $cerradosPedidos]);
     }
 
+    public function getDashboardMetrics(Request $request)
+    {
+        $validated = $request->validate([
+            'mes' => ['required', 'integer', 'between:1,12'],
+            'anio' => ['sometimes', 'required', 'integer', 'between:1900,2100'],
+        ]);
+        $anio = (int) ($validated['anio'] ?? now()->year);
+
+        $pedidos = PedidoMaterial::query()
+            ->whereYear('fecha', $anio)
+            ->whereMonth('fecha', (int) $validated['mes'])
+            ->selectRaw("SUM(CASE WHEN estado = 'NUEVO' THEN 1 ELSE 0 END) AS nuevos")
+            ->selectRaw("SUM(CASE WHEN estado = 'ASIGNADO' THEN 1 ELSE 0 END) AS asignados")
+            ->selectRaw("SUM(CASE WHEN estado = 'OBSERVADO' THEN 1 ELSE 0 END) AS observados")
+            ->selectRaw("SUM(CASE WHEN estado = 'CERRADO' THEN 1 ELSE 0 END) AS cerrados")
+            ->first();
+
+        return response()->json([
+            'mes' => (int) $validated['mes'],
+            'anio' => $anio,
+            'nuevos' => (int) $pedidos->nuevos,
+            'asignados' => (int) $pedidos->asignados,
+            'observados' => (int) $pedidos->observados,
+            'cerrados' => (int) $pedidos->cerrados,
+        ]);
+    }
+
     public function getObservadosPedidos()
     {
         $observadosPedidos = PedidoMaterial::where('estado', 'OBSERVADO')->count();

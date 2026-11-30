@@ -42,6 +42,12 @@
 
         @if ($informeGenerado)
             <p class="text-muted">Período: {{ $periodo }}</p>
+            <form method="POST" action="{{ route('reportes.informefinal.exportar') }}" class="mb-4">
+                @csrf
+                <input type="hidden" name="mes" value="{{ $mesSeleccionado }}">
+                <input type="hidden" name="año" value="{{ $anio }}">
+                <button type="submit" class="btn btn-success">Exportar tablas a Excel</button>
+            </form>
             <div class="alert alert-info">
                 Se consideran pedidos cerrados. Pedido se calcula como PEDIDO (pedidoextra) por precio unitario del insumo.
                 Material adicional se calcula como cantidad por precio unitario; no incluye utensilios.

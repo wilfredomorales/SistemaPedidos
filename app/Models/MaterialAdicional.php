@@ -18,5 +18,10 @@ class MaterialAdicional extends Model
         return $this->belongsToMany(PedidoMaterial::class, 'pedido_material_add')
                     ->withPivot('cantidad', 'unidad');
     }
+
+    public function montos()
+    {
+        return $this->hasMany(MaterialAdicionalMonto::class, 'material_adicional_id');
+    }
     
 }

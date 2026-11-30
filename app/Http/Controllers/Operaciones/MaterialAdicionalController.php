@@ -9,6 +9,8 @@ use App\Models\MaterialAdicional;
 use App\Models\Utensilio;
 use App\Imports\MaterialesImport;
 use App\Imports\UtensiliosImport;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
 
 //use Intervention\Image\Facades\Image;
@@ -19,6 +21,11 @@ use Imagine\Image\Box;
 
 class MaterialAdicionalController extends Controller
 {
+    private const MESES = [
+        1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+        5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+        9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
+    ];
 
     // Método para procesar el archivo Excel e importar los materiales
     public function importUtensilios(Request $request)
@@ -38,39 +45,59 @@ class MaterialAdicionalController extends Controller
     // Método para procesar el archivo Excel e importar los materiales
     public function import(Request $request)
     {
-        // Validar el archivo subido
-        $request->validate([
-            'file' => 'required|mimes:xlsx,xls'
+        $validated = $request->validate([
+            'file' => 'required|mimes:xlsx,xls',
+            'mes' => 'required|integer|between:1,12',
+            'anio' => 'required|integer|between:1900,2100',
         ]);
 
-        // Procesar el archivo y cargar los materiales
-        Excel::import(new MaterialesImport, $request->file('file'));
+        $import = new MaterialesImport(
+            self::MESES[(int) $validated['mes']],
+            (int) $validated['anio'],
+            $this->isCurrentPricePeriod($validated)
+        );
 
-        // Redireccionar con un mensaje de éxito
+        Session::forget('materialesCreados');
+        DB::transaction(function () use ($import, $request) {
+            Excel::import($import, $request->file('file'));
+        });
+        Session::put('materialesCreados', $import->materialesCreados());
+
         return redirect()->route('materiales.index')->with('success', 'Materiales importados correctamente.');
     }
 
     public function create()
     {
-        return view('operaciones.create_materialadicional');
+        return view('operaciones.create_materialadicional', $this->defaultPricePeriod());
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nombre' => 'required',
-            'unidad' => 'required',
-            'monto' => 'required',
+            'nombre' => 'required|string|max:255',
+            'unidad' => 'required|string|max:255',
+            'monto' => 'required|numeric|min:0',
+            'mes' => 'required|integer|between:1,12',
+            'anio' => 'required|integer|between:1900,2100',
         ]);
 
-        MaterialAdicional::create($validated);
+        $material = MaterialAdicional::create([
+            'nombre' => $validated['nombre'],
+            'unidad' => $validated['unidad'],
+            'monto' => $validated['monto'],
+        ]);
+        $this->saveMonthlyPrice($material, $validated);
+
         return redirect()->route('materiales.index')->with('success', 'Material adicional creado exitosamente.');
     }
 
     public function edit($id)
     {
         $material = MaterialAdicional::findOrFail($id);
-        return view('operaciones.edit_materialadicional', compact('material'));
+        return view('operaciones.edit_materialadicional', array_merge(
+            ['material' => $material],
+            $this->defaultPricePeriod()
+        ));
     }
 
     public function update(Request $request, $id)
@@ -78,12 +105,23 @@ class MaterialAdicionalController extends Controller
         $material = MaterialAdicional::findOrFail($id);
 
         $validated = $request->validate([
-            'nombre' => 'required',
-            'unidad' => 'required',
-            'monto' => 'required',
+            'nombre' => 'required|string|max:255',
+            'unidad' => 'required|string|max:255',
+            'monto' => 'required|numeric|min:0',
+            'mes' => 'required|integer|between:1,12',
+            'anio' => 'required|integer|between:1900,2100',
         ]);
 
-        $material->update($validated);
+        $material->nombre = $validated['nombre'];
+        $material->unidad = $validated['unidad'];
+
+        if ($this->isCurrentPricePeriod($validated)) {
+            $material->monto = $validated['monto'];
+        }
+
+        $material->save();
+        $this->saveMonthlyPrice($material, $validated);
+
         return redirect()->route('materiales.index')->with('success', 'Material adicional actualizado.');
     }
 
@@ -97,7 +135,36 @@ class MaterialAdicionalController extends Controller
     public function index()
     {
         $materiales = MaterialAdicional::all();
-        return view('operaciones.index_materialadicional', compact('materiales'));
+        return view('operaciones.index_materialadicional', array_merge(
+            compact('materiales'),
+            $this->defaultPricePeriod()
+        ));
+    }
+
+    private function defaultPricePeriod(): array
+    {
+        return [
+            'meses' => self::MESES,
+            'mesActual' => (int) date('n'),
+            'anioActual' => (int) date('Y'),
+        ];
+    }
+
+    private function saveMonthlyPrice(MaterialAdicional $material, array $validated): void
+    {
+        $material->montos()->updateOrCreate(
+            [
+                'mes' => self::MESES[(int) $validated['mes']],
+                'anio' => (int) $validated['anio'],
+            ],
+            ['monto' => $validated['monto']]
+        );
+    }
+
+    private function isCurrentPricePeriod(array $validated): bool
+    {
+        return (int) $validated['mes'] === (int) date('n')
+            && (int) $validated['anio'] === (int) date('Y');
     }
 
     public function agregarMaterialAdicional(Request $request, PedidoMaterial $pedido)

@@ -13,7 +13,10 @@ class TaskController extends Controller
     // Mostrar la lista de tareas del usuario logueado
     public function index()
     {
-        $tasks = Task::where('user_id', Auth::id())->get();
+        $tasks = Task::where('user_id', Auth::id())
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
         return response()->json($tasks);
     }
 
@@ -40,7 +43,7 @@ class TaskController extends Controller
             'id' => $task->id,
             'descripcion' => $task->descripcion,
             'completed' => $task->completed,
-        ]);
+        ], 201);
     }
 
 

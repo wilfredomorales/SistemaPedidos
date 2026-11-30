@@ -10,6 +10,7 @@ class Task extends Model
     use HasFactory;
 
     protected $fillable = ['descripcion', 'user_id', 'completed'];
+    protected $casts = ['completed' => 'boolean'];
 
     // Relación con el modelo de usuario
     public function user()

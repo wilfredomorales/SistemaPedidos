@@ -30,6 +30,7 @@ Route::post('reportes/porclientescargar',[App\Http\Controllers\Operaciones\Repor
 Route::post('reportes/pedidodemcargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'pedidodemcargar'])->name('reportes.pedidodemcargar');
 Route::post('reportes/materialadicargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'materialadicargar'])->name('reportes.materialadicargar');
 Route::post('reportes/informefinalcargar', [App\Http\Controllers\Operaciones\ReportesController::class, 'informeFinalCargar'])->name('reportes.informefinalcargar');
+Route::post('reportes/informefinal/exportar', [App\Http\Controllers\Operaciones\ReportesController::class, 'informeFinalExportar'])->name('reportes.informefinal.exportar');
 
 
 
@@ -155,6 +156,7 @@ Route::put('/operaciones/pedidos/{pedido}', [PedidoMaterialController::class, 'u
 
 /*MEDIDORES*/
 
+Route::get('/api/pedidos/medidores', [App\Http\Controllers\Operaciones\PedidoMaterialController::class, 'getDashboardMetrics']);
 //Route::get('/api/pedidos/nuevos', 'PedidoMaterialController@getNuevosPedidos');
 Route::get('/api/pedidos/nuevos', [App\Http\Controllers\Operaciones\PedidoMaterialController::class, 'getNuevosPedidos']);
 Route::get('/api/pedidos/asignados', [App\Http\Controllers\Operaciones\PedidoMaterialController::class, 'getAsignadosPedidos']);
@@ -168,10 +170,12 @@ Route::get('/api/pedidos/cerrados', [App\Http\Controllers\Operaciones\PedidoMate
 /*LISTA DE TAREAS*/
 use App\Http\Controllers\TaskController;
 
-Route::get('/api/tasks', [App\Http\Controllers\Operaciones\TaskController::class, 'index']);
-Route::post('/api/tasks', [App\Http\Controllers\Operaciones\TaskController::class, 'store']);
-Route::put('/api/tasks/{id}', [App\Http\Controllers\Operaciones\TaskController::class, 'update']);
-Route::delete('/api/tasks/{id}', [App\Http\Controllers\Operaciones\TaskController::class, 'destroy']);
+Route::middleware('auth')->group(function () {
+    Route::get('/api/tasks', [App\Http\Controllers\Operaciones\TaskController::class, 'index']);
+    Route::post('/api/tasks', [App\Http\Controllers\Operaciones\TaskController::class, 'store']);
+    Route::put('/api/tasks/{id}', [App\Http\Controllers\Operaciones\TaskController::class, 'update']);
+    Route::delete('/api/tasks/{id}', [App\Http\Controllers\Operaciones\TaskController::class, 'destroy']);
+});
 
 
 

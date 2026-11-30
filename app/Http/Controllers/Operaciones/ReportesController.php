@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Operaciones;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Exports\InformeFinalExport;
 use App\Models\Cliente;
 use App\Models\PedidoMaterial;
+use Illuminate\Http\Request;
 use DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReportesController extends Controller
 {
@@ -93,6 +95,23 @@ class ReportesController extends Controller
             ->whereYear('pedido.fecha', $period['anio']);
     }
 
+    private function monthOrder(array $monthNames): array
+    {
+        $cases = [];
+        $bindings = [];
+
+        foreach ($monthNames as $order => $monthName) {
+            $cases[] = 'WHEN ? THEN ?';
+            $bindings[] = $monthName;
+            $bindings[] = $order;
+        }
+
+        return [
+            'CASE pedidomaterial.mes ' . implode(' ', $cases) . ' ELSE ' . count($monthNames) . ' END',
+            $bindings,
+        ];
+    }
+
 
     public function porclientescargar(Request $request)
     {
@@ -115,11 +134,13 @@ class ReportesController extends Controller
         // Convierte los números de mes a los nombres en español
         $mes_inicio_nombre = $meses[$mes_inicio];
         $mes_fin_nombre = $meses[$mes_fin];
+        $meses_rango = array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1);
+        [$monthOrderSql, $monthOrderBindings] = $this->monthOrder($meses_rango);
 
 
     // Consulta para obtener insumos agrupados por artículo y mes
     $insumos_detalle = PedidoMaterial::where('estado', 'CERRADO')
-    ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
+    ->whereIn('pedidomaterial.mes', $meses_rango)
     ->whereYear('fecha', $año)
     ->where('pedidomaterial.nombreSucursal', $cliente_nombre)
     ->leftJoin('insumos', 'insumos.pedido', '=', 'pedidomaterial.id')
@@ -133,13 +154,11 @@ class ReportesController extends Controller
     )
     ->groupBy('insumos.articulo', 'pedidomaterial.mes', 'insumo.monto') // Agrupar también por costo
     ->orderBy('insumos.articulo')
-    ->orderByRaw("FIELD(pedidomaterial.mes, '" . implode("','", array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1)) . "')")
+    ->orderByRaw($monthOrderSql, $monthOrderBindings)
     ->get();
 
     // Procesar los datos para la vista
     $insumos_organizados = [];
-    $meses_rango = array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1);
-
     foreach ($insumos_detalle as $item) {
         $articulo = $item->articulo;
         $mes = $item->mes;
@@ -172,7 +191,7 @@ class ReportesController extends Controller
 
     // También obtener información del cliente y supervisora
     $info_cliente = PedidoMaterial::where('estado', 'CERRADO')
-        ->whereIn('mes', $meses_rango)
+        ->whereIn('pedidomaterial.mes', $meses_rango)
         ->whereYear('fecha', $año)
         ->where('nombreSucursal', $cliente_nombre)
         ->leftJoin('cliente', 'pedidomaterial.nombreSucursal', '=', 'cliente.nombre')
@@ -190,22 +209,27 @@ class ReportesController extends Controller
 
         // Consulta para materiales adicionales
         $materiales_adicionales_detalle = PedidoMaterial::where('estado', 'CERRADO')
-            ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
+            ->whereIn('pedidomaterial.mes', $meses_rango)
             ->whereYear('fecha', $año)
             ->where('pedidomaterial.nombreSucursal', $cliente_nombre)
             ->leftJoin('pedido_material_add', 'pedido_material_add.pedido_material_id', '=', 'pedidomaterial.id')
             ->leftJoin('materiales_adicionales', 'materiales_adicionales.id', '=', 'pedido_material_add.material_adicional_id')
+            ->leftJoin('materiales_adicionales_montos as tarifa', function ($join) use ($año) {
+                $join->on('tarifa.material_adicional_id', '=', 'materiales_adicionales.id')
+                    ->on('tarifa.mes', '=', 'pedidomaterial.mes')
+                    ->where('tarifa.anio', '=', $año);
+            })
             ->select(
                 'pedidomaterial.mes',
                 'materiales_adicionales.nombre as nombre_material',
                 DB::raw('SUM(pedido_material_add.cantidad) as cantidad_total'),
-                DB::raw('MAX(materiales_adicionales.monto) as costo_unitario'), // Asumiendo que el campo se llama 'monto'
-                DB::raw('SUM(pedido_material_add.cantidad * materiales_adicionales.monto) as monto_total')
+                DB::raw('MAX(COALESCE(tarifa.monto, materiales_adicionales.monto)) as costo_unitario'),
+                DB::raw('SUM(pedido_material_add.cantidad * COALESCE(tarifa.monto, materiales_adicionales.monto)) as monto_total')
             )
             ->whereNotNull('materiales_adicionales.nombre')
             ->groupBy('pedidomaterial.mes', 'materiales_adicionales.nombre')
             ->orderBy('materiales_adicionales.nombre')
-            ->orderByRaw("FIELD(pedidomaterial.mes, '" . implode("','", array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1)) . "')")
+            ->orderByRaw($monthOrderSql, $monthOrderBindings)
             ->get();
 
         // Procesar materiales adicionales para la vista
@@ -245,7 +269,7 @@ class ReportesController extends Controller
 
 //-----------------------------------------------------------------------
     $utensilios_detalle = PedidoMaterial::where('estado', 'CERRADO')
-    ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
+    ->whereIn('pedidomaterial.mes', $meses_rango)
     ->whereYear('fecha', $año)
     ->where('pedidomaterial.nombreSucursal', $cliente_nombre)
     ->leftJoin('pedido_utensilio_add', 'pedido_utensilio_add.pedido_material_id', '=', 'pedidomaterial.id')
@@ -260,14 +284,12 @@ class ReportesController extends Controller
     ->whereNotNull('utensilios.nombre')
     ->groupBy('pedidomaterial.mes', 'utensilios.nombre')
     ->orderBy('utensilios.nombre')
-    ->orderByRaw("FIELD(pedidomaterial.mes, '" . implode("','", array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1)) . "')")
+    ->orderByRaw($monthOrderSql, $monthOrderBindings)
     ->get();
 
 
     // Procesar utensilios para la vista
     $utensilios_organizados = [];
-    $meses_rango = array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1);
-
     foreach ($utensilios_detalle as $item) {
         $utensilio = $item->nombre_utensilio;
         $mes = $item->mes;
@@ -603,6 +625,28 @@ class ReportesController extends Controller
     {
         $period = $this->reportMonth($request);
 
+        return view('operaciones.informefinal', array_merge($period, [
+            'informeGenerado' => true,
+        ], $this->informeFinalData($period)));
+    }
+
+    public function informeFinalExportar(Request $request)
+    {
+        $period = $this->reportMonth($request);
+        $data = $this->informeFinalData($period);
+        $export = new InformeFinalExport(
+            $period['periodo'],
+            $data['resumen'],
+            $data['pedidoMaterial'],
+            $data['materialesAdicionales']
+        );
+        $filename = 'informe-final-analisis-' . $period['mesSeleccionado'] . '-' . $period['anio'] . '.xlsx';
+
+        return Excel::download($export, $filename);
+    }
+
+    private function informeFinalData(array $period): array
+    {
         $pedidoTotales = $this->closedOrdersForMonth($period)
             ->leftJoin('insumos as detalle', 'detalle.pedido', '=', 'pedido.id')
             ->leftJoin('insumo as articulo', 'articulo.nombre', '=', 'detalle.articulo')
@@ -615,9 +659,14 @@ class ReportesController extends Controller
         $adicionalesTotales = $this->closedOrdersForMonth($period)
             ->join('pedido_material_add as detalle', 'detalle.pedido_material_id', '=', 'pedido.id')
             ->leftJoin('materiales_adicionales as articulo', 'articulo.id', '=', 'detalle.material_adicional_id')
+            ->leftJoin('materiales_adicionales_montos as tarifa', function ($join) use ($period) {
+                $join->on('tarifa.material_adicional_id', '=', 'articulo.id')
+                    ->on('tarifa.mes', '=', 'pedido.mes')
+                    ->where('tarifa.anio', '=', $period['anio']);
+            })
             ->select('pedido.nombreSucursal')
             ->selectRaw(
-                'COALESCE(SUM(COALESCE(detalle.cantidad, 0) * COALESCE(articulo.monto, 0)), 0) AS total_adicional'
+                'COALESCE(SUM(COALESCE(detalle.cantidad, 0) * COALESCE(tarifa.monto, articulo.monto, 0)), 0) AS total_adicional'
             )
             ->groupBy('pedido.nombreSucursal');
 
@@ -665,26 +714,30 @@ class ReportesController extends Controller
         $materialesAdicionales = $this->closedOrdersForMonth($period)
             ->join('pedido_material_add as detalle', 'detalle.pedido_material_id', '=', 'pedido.id')
             ->leftJoin('materiales_adicionales as articulo', 'articulo.id', '=', 'detalle.material_adicional_id')
+            ->leftJoin('materiales_adicionales_montos as tarifa', function ($join) use ($period) {
+                $join->on('tarifa.material_adicional_id', '=', 'articulo.id')
+                    ->on('tarifa.mes', '=', 'pedido.mes')
+                    ->where('tarifa.anio', '=', $period['anio']);
+            })
             ->select(
                 'pedido.nombreSucursal as contrato',
                 'articulo.nombre as producto',
                 'detalle.cantidad',
                 'detalle.observacion'
             )
-            ->selectRaw('COALESCE(articulo.monto, 0) AS precio_unitario')
+            ->selectRaw('COALESCE(tarifa.monto, articulo.monto, 0) AS precio_unitario')
             ->selectRaw(
-                'COALESCE(detalle.cantidad, 0) * COALESCE(articulo.monto, 0) AS costo_total'
+                'COALESCE(detalle.cantidad, 0) * COALESCE(tarifa.monto, articulo.monto, 0) AS costo_total'
             )
             ->orderBy('pedido.nombreSucursal')
             ->orderBy('articulo.nombre')
             ->get();
 
-        return view('operaciones.informefinal', array_merge($period, [
-            'informeGenerado' => true,
+        return [
             'resumen' => $resumen,
             'pedidoMaterial' => $pedidoMaterial,
             'materialesAdicionales' => $materialesAdicionales,
-        ]));
+        ];
     }
 
 

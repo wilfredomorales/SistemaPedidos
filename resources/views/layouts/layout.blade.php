@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="{{asset('assets/plugins/daterangepicker/daterangepicker.css')}}">
   <!-- summernote -->
   <link rel="stylesheet" href="{{asset('assets/plugins/summernote/summernote-bs4.min.css')}}">
+  @yield('css')
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
 <div class="wrapper">
@@ -168,12 +169,7 @@
                   <p>MATERIAL ADICIONAL</p>
                 </a>
               </li>
-              <li class="nav-item">
-                <a href="{{url('reportes/informefinal')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>INFORME FINAL ANALISIS</p>
-                </a>
-              </li>
+              @include('operaciones.partials.informe-final-menu-item')
               <li class="nav-item">
                 <a href="{{url('reportes/porclientes')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>

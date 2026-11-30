@@ -3,58 +3,72 @@
 namespace App\Imports;
 
 use App\Models\MaterialAdicional;
-use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\ToCollection;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Illuminate\Support\Facades\Session;
 
 class MaterialesImport implements ToModel, WithHeadingRow
 {
-    /**
-    * @param Collection $collection
-    */
+    private $mes;
+    private $anio;
+    private $esMesActual;
+    private $materialesCreados = [];
+
+    public function __construct(string $mes, int $anio, bool $esMesActual)
+    {
+        $this->mes = $mes;
+        $this->anio = $anio;
+        $this->esMesActual = $esMesActual;
+    }
+
     public function model(array $row)
     {
-        // Inicializar una lista para almacenar los materiales creados
-        $materialesCreados = Session::get('materialesCreados', []);
-
-        // Validar si la columna 'codigo' tiene un valor
-        if (isset($row['codigo']) && !empty($row['codigo'])) {
-            $codigo = $row['codigo'];  // Capturar el valor del código
-            $articulo = $row['articulo'] ?? 'Desconocido'; // Asignar 'Desconocido' si el campo 'articulo' está vacío
-            $unidad = $row['unidad'] ?? 'N/A';            // Asignar 'N/A' si el campo 'unidad' está vacío
-            $costo = $row['costo'] ?? 0;                 // Asignar 0 si el campo 'costo' está vacío
-
-            // Consultar si el material adicional ya existe por el atributo 'codigo'
-            $material = MaterialAdicional::where('codigo', $codigo)->first();
-
-            if ($material) {
-                // Si existe, actualizar los campos correspondientes
-                $material->nombre = $articulo;
-                $material->unidad = $unidad;
-                $material->monto = $costo;
-                $material->save(); // Guardar los cambios
-            } else {
-                // Si no existe, crear un nuevo registro en la tabla
-                $nuevoMaterial = new MaterialAdicional([
-                    'codigo' => $codigo,
-                    'nombre' => $articulo,
-                    'unidad' => $unidad,
-                    'monto'  => $costo,
-                ]);
-                $nuevoMaterial->save();
-
-                // Agregar el material creado a la lista
-                $materialesCreados[] = [
-                    'codigo' => $codigo,
-                    'nombre' => $articulo,
-                ];
-                Session::put('materialesCreados', $materialesCreados);
-            }
+        if (!isset($row['codigo']) || trim((string) $row['codigo']) === '') {
+            return null;
         }
 
-        // Retornar null para que no se inserte automáticamente en la base de datos
+        $codigo = trim((string) $row['codigo']);
+        $costo = $row['costo'] ?? null;
+
+        if (!is_numeric($costo) || !is_finite((float) $costo) || (float) $costo < 0) {
+            throw ValidationException::withMessages([
+                'file' => "El costo del material con código {$codigo} debe ser numérico y no negativo.",
+            ]);
+        }
+
+        $material = MaterialAdicional::where('codigo', $codigo)->first();
+        $esNuevo = !$material;
+
+        if (!$material) {
+            $material = new MaterialAdicional(['codigo' => $codigo]);
+        }
+
+        $material->nombre = $row['articulo'] ?? 'Desconocido';
+        $material->unidad = $row['unidad'] ?? 'N/A';
+
+        if ($esNuevo || $this->esMesActual) {
+            $material->monto = (float) $costo;
+        }
+
+        $material->save();
+        $material->montos()->updateOrCreate(
+            ['mes' => $this->mes, 'anio' => $this->anio],
+            ['monto' => (float) $costo]
+        );
+
+        if ($esNuevo) {
+            $this->materialesCreados[] = [
+                'codigo' => $codigo,
+                'nombre' => $material->nombre,
+            ];
+        }
+
         return null;
     }
+
+    public function materialesCreados(): array
+    {
+        return $this->materialesCreados;
+    }
+
 }

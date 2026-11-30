@@ -5,6 +5,15 @@
 <div class="card">
 <div class="card-body">
     <h1>Materiales Adicionales</h1>
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
     @if(session('materialesCreados'))
         <div class="alert alert-success mt-3">
             <h4><i class="fas fa-check-circle"></i> Materiales adicionales creados:</h4>
@@ -74,6 +83,23 @@
                     <div class="form-group">
                         <label for="file">Subir archivo Excel:</label>
                         <input type="file" class="form-control" name="file" accept=".xlsx, .xls" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="mes_importacion">Mes de vigencia</label>
+                            <select name="mes" id="mes_importacion" class="form-control" required>
+                                @foreach ($meses as $numero => $nombreMes)
+                                    <option value="{{ $numero }}" {{ old('mes', $mesActual) == $numero ? 'selected' : '' }}>
+                                        {{ $nombreMes }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="anio_importacion">Año de vigencia</label>
+                            <input type="number" name="anio" id="anio_importacion" class="form-control"
+                                   min="1900" max="2100" value="{{ old('anio', $anioActual) }}" required>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">

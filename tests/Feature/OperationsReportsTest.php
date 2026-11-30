@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Exports\InformeFinalExport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class OperationsReportsTest extends TestCase
@@ -92,7 +94,16 @@ class OperationsReportsTest extends TestCase
         $this->get(route('reportes.informefinal'))
             ->assertOk()
             ->assertSee('Informe final análisis')
+            ->assertSee(route('reportes.informefinal'), false)
             ->assertSee('Generar informe');
+    }
+
+    public function test_final_analysis_link_is_available_from_standalone_operations_sidebar()
+    {
+        $this->get(route('reportes.controldec'))
+            ->assertOk()
+            ->assertSee('INFORME FINAL ANALISIS')
+            ->assertSee(route('reportes.informefinal'), false);
     }
 
     public function test_final_analysis_summarizes_costs_and_includes_clients_without_activity()
@@ -145,10 +156,130 @@ class OperationsReportsTest extends TestCase
                     && (float) $detalle->precio_unitario === 10.0
                     && (float) $detalle->costo_total === 30.0;
             })
+            ->assertSee('Exportar tablas a Excel')
             ->assertSee('Se pasó del presupuesto')
             ->assertSee('table-danger')
             ->assertSee('Escoba')
             ->assertDontSee('Balde');
+    }
+
+    public function test_final_analysis_uses_the_material_price_saved_for_the_requested_month()
+    {
+        $this->createClosedOrder();
+        $materialId = DB::table('materiales_adicionales')
+            ->where('nombre', 'Escoba')
+            ->value('id');
+        DB::table('materiales_adicionales')->where('id', $materialId)->update(['monto' => 99]);
+        DB::table('materiales_adicionales_montos')->insert([
+            'material_adicional_id' => $materialId,
+            'mes' => 'Enero',
+            'anio' => 2026,
+            'monto' => 12,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->post(route('reportes.informefinalcargar'), [
+            'mes' => 1,
+            'año' => 2026,
+        ])->assertOk()
+            ->assertViewHas('resumen', function ($resumen) {
+                return (float) $resumen->first()->adicional === 36.0;
+            })
+            ->assertViewHas('materialesAdicionales', function ($detalles) {
+                $detalle = $detalles->first();
+
+                return (float) $detalle->precio_unitario === 12.0
+                    && (float) $detalle->costo_total === 36.0;
+            });
+    }
+
+    public function test_client_report_uses_each_months_material_price_in_a_range()
+    {
+        $this->createClosedOrder();
+        $materialId = DB::table('materiales_adicionales')
+            ->where('nombre', 'Escoba')
+            ->value('id');
+        DB::table('materiales_adicionales')->where('id', $materialId)->update(['monto' => 99]);
+        DB::table('materiales_adicionales_montos')->insert([
+            [
+                'material_adicional_id' => $materialId,
+                'mes' => 'Enero',
+                'anio' => 2026,
+                'monto' => 10,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'material_adicional_id' => $materialId,
+                'mes' => 'Febrero',
+                'anio' => 2026,
+                'monto' => 20,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+        $pedidoId = DB::table('pedidomaterial')->insertGetId([
+            'nombreSucursal' => 'Sucursal Demo',
+            'mes' => 'Febrero',
+            'fecha' => '2026-02-15',
+            'supervisora_id' => DB::table('supervisoras')->value('id'),
+            'estado' => 'CERRADO',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        DB::table('pedido_material_add')->insert([
+            'pedido_material_id' => $pedidoId,
+            'material_adicional_id' => $materialId,
+            'cantidad' => 2,
+            'unidad' => 'unidad',
+            'observacion' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->post(route('reportes.porclientescargar'), [
+            'mes_inicio' => 1,
+            'mes_fin' => 2,
+            'año' => 2026,
+            'cliente_nombre' => 'Sucursal Demo',
+        ])->assertOk()
+            ->assertViewHas('materiales_adicionales_organizados', function ($materiales) {
+                $meses = $materiales['Escoba']['meses'];
+
+                return (float) $meses['Enero']['costo'] === 10.0
+                    && (float) $meses['Enero']['total'] === 30.0
+                    && (float) $meses['Febrero']['costo'] === 20.0
+                    && (float) $meses['Febrero']['total'] === 40.0;
+            });
+    }
+
+    public function test_final_analysis_exports_all_result_tables_to_excel()
+    {
+        $this->createClosedOrder();
+        Excel::fake();
+
+        $this->post(route('reportes.informefinal.exportar'), [
+            'mes' => 1,
+            'año' => 2026,
+        ])->assertOk();
+
+        Excel::assertDownloaded('informe-final-analisis-1-2026.xlsx', function ($export) {
+            if (!$export instanceof InformeFinalExport) {
+                return false;
+            }
+
+            $sheets = $export->sheets();
+
+            return count($sheets) === 3
+                && $sheets[0]->title() === 'Resumen por contrato'
+                && $sheets[0]->array()[0][0] === 'Sucursal Demo'
+                && (float) $sheets[0]->array()[0][3] === 40.0
+                && $sheets[1]->title() === 'Pedido de material'
+                && $sheets[1]->array()[0][1] === 'Detergente'
+                && $sheets[2]->title() === 'Material adicional'
+                && $sheets[2]->array()[0][1] === 'Escoba';
+        });
     }
 
     private function createClosedOrder(): void

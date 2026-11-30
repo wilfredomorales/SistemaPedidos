@@ -171,6 +171,7 @@
                   <p>MATERIAL ADICIONAL</p>
                 </a>
               </li>
+              @include('operaciones.partials.informe-final-menu-item')
               <li class="nav-item">
                 <a href="{{url('reportes/porclientes')}}" class="nav-link">
                   <i class="far fa-circle nav-icon"></i>
