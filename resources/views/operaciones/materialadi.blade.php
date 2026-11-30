@@ -42,46 +42,15 @@
         <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
       </li>
       <li class="nav-item d-none d-sm-inline-block">
-        <a href="index3.html" class="nav-link">Home</a>
-      </li>
-      <li class="nav-item d-none d-sm-inline-block">
-        <a href="#" class="nav-link">Contact</a>
+        <a href="{{ route('operaciones') }}" class="nav-link">Inicio</a>
       </li>
     </ul>
 
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
-      <!-- Navbar Search -->
-      <li class="nav-item">
-        <a class="nav-link" data-widget="navbar-search" href="#" role="button">
-          <i class="fas fa-search"></i>
-        </a>
-        <div class="navbar-search-block">
-          <form class="form-inline">
-            <div class="input-group input-group-sm">
-              <input class="form-control form-control-navbar" type="search" placeholder="Search" aria-label="Search">
-              <div class="input-group-append">
-                <button class="btn btn-navbar" type="submit">
-                  <i class="fas fa-search"></i>
-                </button>
-                <button class="btn btn-navbar" type="button" data-widget="navbar-search">
-                  <i class="fas fa-times"></i>
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </li>
-
-     
       <li class="nav-item">
         <a class="nav-link" data-widget="fullscreen" href="#" role="button">
           <i class="fas fa-expand-arrows-alt"></i>
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" data-widget="control-sidebar" data-controlsidebar-slide="true" href="#" role="button">
-          <i class="fas fa-th-large"></i>
         </a>
       </li>
     </ul>
@@ -91,7 +60,7 @@
   <!-- Main Sidebar Container -->
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="index3.html" class="brand-link">
+    <a href="{{ route('operaciones') }}" class="brand-link">
       <img src="{{asset('assets/img/AdminLTELogo.png')}}" alt="ESTRELLA LOGO" class="brand-image img-circle elevation-3" style="opacity: .8">
       <span class="brand-text font-weight-light">OPERACIONES</span>
     </a>
@@ -104,7 +73,7 @@
           <img src="{{asset('assets/img/user2-160x160.jpg')}}" class="img-circle elevation-2" alt="User Image">
         </div>
         <div class="info">
-          <a href="#" class="d-block">NOMBRE DE USUARIO</a>
+          <span class="d-block">NOMBRE DE USUARIO</span>
         </div>
       </div>
 
@@ -276,54 +245,48 @@
 <div class="card-body">
     <h1>MATERIAL ADICIONAL</h1>
         
-    <!-- Formulario para seleccionar los meses y año -->
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    @if (!empty($periodo))
+        <p class="text-muted">Periodo: {{ $periodo }}</p>
+    @endif
+
     <form id="filtro-compensaciones" method="POST" action="{{ route('reportes.materialadicargar') }}">
         @csrf
         <div class="row">
-        	<div class="col-3">
-        		<div class="form-group">
-		            <label for="mes_inicio">Desde Mes:</label>
-		            <select name="mes_inicio" id="mes_inicio" class="form-control">
-		                <option value="1"  {{ $mesActual == 1 ? 'selected' : '' }}>Enero</option>
-					    <option value="2"  {{ $mesActual == 2 ? 'selected' : '' }}>Febrero</option>
-					    <option value="3"  {{ $mesActual == 3 ? 'selected' : '' }}>Marzo</option>
-					    <option value="4"  {{ $mesActual == 4 ? 'selected' : '' }}>Abril</option>
-					    <option value="5"  {{ $mesActual == 5 ? 'selected' : '' }}>Mayo</option>
-					    <option value="6"  {{ $mesActual == 6 ? 'selected' : '' }}>Junio</option>
-					    <option value="7"  {{ $mesActual == 7 ? 'selected' : '' }}>Julio</option>
-					    <option value="8"  {{ $mesActual == 8 ? 'selected' : '' }}>Agosto</option>
-					    <option value="9"  {{ $mesActual == 9 ? 'selected' : '' }}>Septiembre</option>
-					    <option value="10" {{ $mesActual == 10 ? 'selected' : '' }}>Octubre</option>
-					    <option value="11" {{ $mesActual == 11 ? 'selected' : '' }}>Noviembre</option>
-					    <option value="12" {{ $mesActual == 12 ? 'selected' : '' }}>Diciembre</option>
-		            </select>
-		        </div>
-        	</div>
-        	<div class="col-3">
-        		<div class="form-group">
-		            <label for="mes_fin">Hasta Mes:</label>
-		            <select name="mes_fin" id="mes_fin" class="form-control">
-		                <option value="1"  {{ $mesActual == 1 ? 'selected' : '' }}>Enero</option>
-					    <option value="2"  {{ $mesActual == 2 ? 'selected' : '' }}>Febrero</option>
-					    <option value="3"  {{ $mesActual == 3 ? 'selected' : '' }}>Marzo</option>
-					    <option value="4"  {{ $mesActual == 4 ? 'selected' : '' }}>Abril</option>
-					    <option value="5"  {{ $mesActual == 5 ? 'selected' : '' }}>Mayo</option>
-					    <option value="6"  {{ $mesActual == 6 ? 'selected' : '' }}>Junio</option>
-					    <option value="7"  {{ $mesActual == 7 ? 'selected' : '' }}>Julio</option>
-					    <option value="8"  {{ $mesActual == 8 ? 'selected' : '' }}>Agosto</option>
-					    <option value="9"  {{ $mesActual == 9 ? 'selected' : '' }}>Septiembre</option>
-					    <option value="10" {{ $mesActual == 10 ? 'selected' : '' }}>Octubre</option>
-					    <option value="11" {{ $mesActual == 11 ? 'selected' : '' }}>Noviembre</option>
-					    <option value="12" {{ $mesActual == 12 ? 'selected' : '' }}>Diciembre</option>
-		            </select>
-		        </div>		
-        	</div>
-        	<div class="col-3">
-        		<div class="form-group">
-		            <label for="año">Año:</label>
-		            <input type="number" name="año" id="año" class="form-control" value="{{ $añoActual }}">
-		        </div>	
-        	</div>
+            <div class="col-3">
+                <div class="form-group">
+                    <label for="mes_inicio">Desde Mes:</label>
+                    <select name="mes_inicio" id="mes_inicio" class="form-control" required>
+                        @foreach ($meses as $numero => $nombreMes)
+                            <option value="{{ $numero }}" {{ old('mes_inicio', $mesInicio) == $numero ? 'selected' : '' }}>{{ $nombreMes }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="form-group">
+                    <label for="mes_fin">Hasta Mes:</label>
+                    <select name="mes_fin" id="mes_fin" class="form-control" required>
+                        @foreach ($meses as $numero => $nombreMes)
+                            <option value="{{ $numero }}" {{ old('mes_fin', $mesFin) == $numero ? 'selected' : '' }}>{{ $nombreMes }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="form-group">
+                    <label for="año">Año:</label>
+                    <input type="number" name="año" id="año" class="form-control" min="1900" max="2100" value="{{ old('año', $anio) }}" required>
+                </div>
+            </div>
         </div>
         <button type="submit" class="btn btn-primary" id="cargar-datos">Cargar</button>
     </form>
@@ -331,40 +294,30 @@
     <table id="example1" class="table table-bordered table-striped">
         <thead>
           <tr>
-              <th colspan="7" style="text-align: center;">SUPERVISORA</th>
-              <th colspan="2" style="text-align: center;">OPERACIONES</th>
-              <th colspan="3" style="text-align: center;">CONTROL DE COMPENSACIONES</th>
+              <th colspan="8" style="text-align: center;">SOLICITUDES DE MATERIAL Y UTENSILIOS</th>
           </tr>
             <tr>
                 <th>CONTRATO</th>
+                <th>MES</th>
                 <th>PEDIDO MATERIAL</th>
                 <th>CANTIDAD MATERIAL</th>
                 <th>PEDIDO UTENSILIO</th>
                 <th>CANTIDAD UTENSILIO</th>
                 <th>OBSERVACION MATERIAL</th>
                 <th>OBSERVACION UTENSILIO</th>
-                <th>OBSERVACIONES</th>
-                <th>PEDIDO</th>
-                <th>OBSERVACIONES</th>
-                <th>MONTO APROBADO</th>
-                <th>OBSERVACION</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($pedidos as $pedido)
 			<tr>
 			    <td>{{ $pedido->nombreSucursal }}</td>
+                <td>{{ $pedido->mes }}</td>
 			    <td>{{ $pedido->nombreMaterial }}</td>
 			    <td>{{ $pedido->cantidadMaterial }}</td>
           <td>{{ $pedido->nombreUtensilio }}</td>
           <td>{{ $pedido->cantidadUtensilio }}</td>
 			    <td>{{ $pedido->observacionMaterial }}</td>
           <td>{{ $pedido->observacionUtensilio }}</td>
-			    <td>....</td>
-          <td>....</td>
-          <td>....</td>
-          <td>....</td>
-          <td>....</td>
 			    
 			</tr>
 			@endforeach
@@ -437,15 +390,6 @@
       "responsive": true, "lengthChange": false, "autoWidth": false,
       "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
     }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
-    $('#example2').DataTable({
-      "paging": true,
-      "lengthChange": false,
-      "searching": false,
-      "ordering": true,
-      "info": true,
-      "autoWidth": false,
-      "responsive": true,
-    });
   });
 </script>
 <!--

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('reportes/controldec', [App\Http\Controllers\Operaciones\ReportesController::class, 'controldec'])->name('reportes.controldec');
 Route::get('reportes/pedidodem', [App\Http\Controllers\Operaciones\ReportesController::class, 'pedidodem'])->name('reportes.pedidodem');
 Route::get('reportes/materialadi', [App\Http\Controllers\Operaciones\ReportesController::class, 'materialadi'])->name('reportes.materialadi');
+Route::get('reportes/informefinal', [App\Http\Controllers\Operaciones\ReportesController::class, 'informeFinal'])->name('reportes.informefinal');
 
 Route::get('reportes/porclientes', [App\Http\Controllers\Operaciones\ReportesController::class, 'porclientes'])->name('reportes.porclientes');
 
@@ -28,6 +29,7 @@ Route::post('reportes/porclientescargar',[App\Http\Controllers\Operaciones\Repor
 
 Route::post('reportes/pedidodemcargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'pedidodemcargar'])->name('reportes.pedidodemcargar');
 Route::post('reportes/materialadicargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'materialadicargar'])->name('reportes.materialadicargar');
+Route::post('reportes/informefinalcargar', [App\Http\Controllers\Operaciones\ReportesController::class, 'informeFinalCargar'])->name('reportes.informefinalcargar');
 
 
 
@@ -177,7 +179,7 @@ Route::delete('/api/tasks/{id}', [App\Http\Controllers\Operaciones\TaskControlle
 /*OPERACIONES ASIGNAR PEDIDOS*/
 use App\Http\Controllers\Operaciones\AsignarPedidoController;
 Route::get('operaciones/asignarpedidos', [App\Http\Controllers\Operaciones\AsignarPedidoController::class, 'index'])->name('operaciones.asignarpedido');
-Route::get('operaciones/asignar', [App\Http\Controllers\Operaciones\AsignarPedidoController::class, 'asignar'])->name('operaciones.asignar');
+Route::post('operaciones/asignar', [App\Http\Controllers\Operaciones\AsignarPedidoController::class, 'asignar'])->name('operaciones.asignar');
 
 
 Route::post('/pedidos/asignar', [PedidoMaterialController::class, 'asignarPedidos'])->name('pedidos.asignar');

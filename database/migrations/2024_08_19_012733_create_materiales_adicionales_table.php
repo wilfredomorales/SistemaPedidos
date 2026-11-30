@@ -14,10 +14,14 @@ return new class extends Migration
     public function up()
     {
         Schema::create('materiales_adicionales', function (Blueprint $table) {
-            $table->id();
-            $table->string('nombre');
-            $table->string('unidad'); // Campo unidad
+            $table->charset = 'utf8mb4';
+            $table->collation = 'utf8mb4_general_ci';
+            $table->integer('id', true);
+            $table->string('codigo', 32)->nullable();
+            $table->string('nombre')->nullable();
+            $table->string('unidad')->nullable();
             $table->timestamps();
+            $table->double('monto', 11, 4);
         });
     }
 

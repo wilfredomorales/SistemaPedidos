@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
+            $table->integer('role_id');
+            $table->integer('id_userp')->comment("usuario al que pertenece: supervisora o operaciones\r\n");
         });
     }
 
@@ -33,11 +35,4 @@ return new class extends Migration
     {
         Schema::dropIfExists('users');
     }
-    /*
-    public function up()
-    {
-        Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('role_id')->constrained()->onDelete('cascade');
-        });
-    }*/
 };

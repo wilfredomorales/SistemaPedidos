@@ -16,10 +16,12 @@ return new class extends Migration
         Schema::create('supervisoras', function (Blueprint $table) {
             $table->id();
             $table->string('nombre');
-            $table->string('direccion');
-            $table->string('telefono');
+            $table->string('direccion')->nullable();
+            $table->string('telefono')->nullable();
             $table->string('foto')->nullable();
             $table->timestamps();
+            $table->string('ci', 20)->nullable();
+            $table->string('firma', 100)->nullable();
         });
     }
 

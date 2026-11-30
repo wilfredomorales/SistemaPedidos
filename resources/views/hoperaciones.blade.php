@@ -17,7 +17,7 @@
                     <div class="icon">
                         <i class="fas fa-plus-circle"></i>
                     </div>
-                    <a href="#" class="small-box-footer">AGOSTO <i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="{{ route('operaciones.pedidomaterial') }}" class="small-box-footer">Ver pedidos <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
           <!-- ./col -->
@@ -30,7 +30,7 @@
                     <div class="icon">
                         <i class="fas fa-tasks"></i>
                     </div>
-                    <a href="#" class="small-box-footer">AGOSTO <i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="{{ route('operaciones.asignarpedido') }}" class="small-box-footer">Ver pedidos <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
           <!-- ./col -->
@@ -43,7 +43,7 @@
                     <div class="icon">
                         <i class="fas fa-exclamation-circle"></i>
                     </div>
-                    <a href="#" class="small-box-footer">AGOSTO <i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="{{ route('operaciones.asignarpedido') }}" class="small-box-footer">Ver pedidos <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
           <!-- ./col -->
@@ -56,7 +56,7 @@
                     <div class="icon">
                         <i class="fas fa-lock"></i>
                     </div>
-                    <a href="#" class="small-box-footer">AGOSTO <i class="fas fa-arrow-circle-right"></i></a>
+                    <a href="{{ route('operaciones.asignarpedido') }}" class="small-box-footer">Ver pedidos <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
           <!-- ./col -->
@@ -74,15 +74,6 @@
                   To Do List
                 </h3>
 
-                <div class="card-tools">
-                  <ul class="pagination pagination-sm">
-                    <li class="page-item"><a href="#" class="page-link">&laquo;</a></li>
-                    <li class="page-item"><a href="#" class="page-link">1</a></li>
-                    <li class="page-item"><a href="#" class="page-link">2</a></li>
-                    <li class="page-item"><a href="#" class="page-link">3</a></li>
-                    <li class="page-item"><a href="#" class="page-link">&raquo;</a></li>
-                  </ul>
-                </div>
               </div>
               <!-- /.card-header -->
               <div class="card-body">
@@ -112,7 +103,7 @@
         </button>
       </div>
       <div class="modal-body">
-        <input type="text" class="form-control" id="taskDescription" placeholder="Descripción de la tarea">
+        <input type="text" class="form-control" id="taskDescription" placeholder="Descripción de la tarea" maxlength="255" required>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
@@ -140,17 +131,6 @@
                 <!-- tools card -->
                 <div class="card-tools">
                   <!-- button with a dropdown -->
-                  <div class="btn-group">
-                    <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown" data-offset="-52">
-                      <i class="fas fa-bars"></i>
-                    </button>
-                    <div class="dropdown-menu" role="menu">
-                      <a href="#" class="dropdown-item">Add new event</a>
-                      <a href="#" class="dropdown-item">Clear events</a>
-                      <div class="dropdown-divider"></div>
-                      <a href="#" class="dropdown-item">View calendar</a>
-                    </div>
-                  </div>
                   <button type="button" class="btn btn-success btn-sm" data-card-widget="collapse">
                     <i class="fas fa-minus"></i>
                   </button>
@@ -206,7 +186,7 @@
                               <i class="fas fa-ellipsis-v"></i>
                             </span>
                             <div class="icheck-primary d-inline ml-2">
-                              <input type="checkbox" value="" id="todoCheck${response.id}" data-id="${response.id}">
+                              <input type="checkbox" value="" id="todoCheck${response.id}" data-id="${response.id}" onchange="toggleTaskCompletion(${response.id}, this)">
                               <label for="todoCheck${response.id}"></label>
                             </div>
                             <span class="text">${response.descripcion}</span>
@@ -220,7 +200,8 @@
                     $('#taskDescription').val(''); // Limpiar el campo de texto
                 },
                 error: function (error) {
-                    console.log('Error al agregar tarea:', error);
+                    console.error('Error al agregar tarea:', error);
+                    alert('No se pudo guardar la tarea. Inténtalo nuevamente.');
                 }
             });
         } else {
@@ -252,6 +233,7 @@ function editTask(element) {
             },
             error: function (error) {
                 console.log('Error al editar tarea:', error);
+                alert('No se pudo actualizar la tarea. Inténtalo nuevamente.');
             }
         });
     }
@@ -274,11 +256,29 @@ function deleteTask(element) {
             },
             error: function (error) {
                 console.log('Error al eliminar tarea:', error);
+                alert('No se pudo eliminar la tarea. Inténtalo nuevamente.');
             }
         });
     }
 }
 
+function toggleTaskCompletion(id, checkbox) {
+    $.ajax({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: `/api/tasks/${id}`,
+        type: 'PUT',
+        data: {
+            completed: checkbox.checked ? 1 : 0
+        },
+        error: function (error) {
+            console.error('Error al actualizar el estado de la tarea:', error);
+            checkbox.checked = !checkbox.checked;
+            alert('No se pudo actualizar el estado de la tarea. Inténtalo nuevamente.');
+        }
+    });
+}
 
 function loadTasks() {
     $.ajax({
@@ -316,6 +316,7 @@ function loadTasks() {
         },
         error: function(xhr, status, error) {
             console.error('Error al cargar tareas:', error);
+            alert('No se pudieron cargar las tareas.');
         }
     });
 }

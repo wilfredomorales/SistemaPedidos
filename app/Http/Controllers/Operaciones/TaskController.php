@@ -50,10 +50,11 @@ class TaskController extends Controller
     public function update(Request $request, $id)
     {
         $task = Task::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
-        $task->update([
-            'descripcion' => $request->descripcion,
-            'completed' => $request->completed ?? false,
+        $validated = $request->validate([
+            'descripcion' => 'sometimes|required|string|max:255',
+            'completed' => 'sometimes|boolean',
         ]);
+        $task->update($validated);
 
         return response()->json($task);
     }
@@ -61,18 +62,9 @@ class TaskController extends Controller
     // Eliminar una tarea
     public function destroy($id)
     {
-        try {
-            // Verificar si la tarea existe y pertenece al usuario autenticado
-            $task = Task::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
-            $task->delete();
+        $task = Task::where('id', $id)->where('user_id', Auth::id())->firstOrFail();
+        $task->delete();
 
-            return response()->json(['message' => 'Tarea eliminada correctamente'], 200);
-        } catch (ModelNotFoundException $e) {
-            // Si no se encuentra la tarea o no pertenece al usuario autenticado
-            return response()->json(['message' => 'Tarea no encontrada o no autorizada'], 404);
-        } catch (\Exception $e) {
-            // Para cualquier otro tipo de error
-            return response()->json(['message' => 'Error al eliminar la tarea'], 500);
-        }
+        return response()->json(['message' => 'Tarea eliminada correctamente']);
     }
 }

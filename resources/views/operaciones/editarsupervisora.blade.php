@@ -36,6 +36,7 @@
     .signature-pad {
         width: 100%;
         height: 100%;
+        touch-action: none;
     }
 
     .current-signature {
@@ -62,46 +63,15 @@
         <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
       </li>
       <li class="nav-item d-none d-sm-inline-block">
-        <a href="index3.html" class="nav-link">Home</a>
-      </li>
-      <li class="nav-item d-none d-sm-inline-block">
-        <a href="#" class="nav-link">Contact</a>
+        <a href="{{ route('operaciones') }}" class="nav-link">Inicio</a>
       </li>
     </ul>
 
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
-      <!-- Navbar Search -->
-      <li class="nav-item">
-        <a class="nav-link" data-widget="navbar-search" href="#" role="button">
-          <i class="fas fa-search"></i>
-        </a>
-        <div class="navbar-search-block">
-          <form class="form-inline">
-            <div class="input-group input-group-sm">
-              <input class="form-control form-control-navbar" type="search" placeholder="Search" aria-label="Search">
-              <div class="input-group-append">
-                <button class="btn btn-navbar" type="submit">
-                  <i class="fas fa-search"></i>
-                </button>
-                <button class="btn btn-navbar" type="button" data-widget="navbar-search">
-                  <i class="fas fa-times"></i>
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </li>
-
-     
       <li class="nav-item">
         <a class="nav-link" data-widget="fullscreen" href="#" role="button">
           <i class="fas fa-expand-arrows-alt"></i>
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" data-widget="control-sidebar" data-controlsidebar-slide="true" href="#" role="button">
-          <i class="fas fa-th-large"></i>
         </a>
       </li>
     </ul>
@@ -111,7 +81,7 @@
   <!-- Main Sidebar Container -->
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="index3.html" class="brand-link">
+    <a href="{{ route('operaciones') }}" class="brand-link">
       <img src="{{asset('assets/img/AdminLTELogo.png')}}" alt="ESTRELLA LOGO" class="brand-image img-circle elevation-3" style="opacity: .8">
       <span class="brand-text font-weight-light">OPERACIONES</span>
     </a>
@@ -124,7 +94,7 @@
           <img src="{{asset('assets/img/user2-160x160.jpg')}}" class="img-circle elevation-2" alt="User Image">
         </div>
         <div class="info">
-          <a href="#" class="d-block">NOMBRE DE USUARIO</a>
+          <span class="d-block">NOMBRE DE USUARIO</span>
         </div>
       </div>
 
@@ -291,7 +261,7 @@
           </div>
           <div class="col-sm-6">
             <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#">SUPERVISORAS</a></li>
+              <li class="breadcrumb-item"><a href="{{ route('supervisoras.index') }}">SUPERVISORAS</a></li>
               <li class="breadcrumb-item active">OTROS</li>
             </ol>
           </div>
@@ -449,7 +419,7 @@
         isDrawing = true;
         ctx.beginPath();
         ctx.moveTo(getMousePos(canvas, e).x, getMousePos(canvas, e).y);
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
     }
 
     function stopDrawing() {
@@ -460,13 +430,15 @@
         if (!isDrawing) return;
         ctx.lineTo(getMousePos(canvas, e).x, getMousePos(canvas, e).y);
         ctx.stroke();
+        if (e.cancelable) e.preventDefault();
     }
 
     function getMousePos(canvas, evt) {
         var rect = canvas.getBoundingClientRect();
+        var point = evt.touches ? evt.touches[0] : evt;
         return {
-            x: evt.clientX - rect.left,
-            y: evt.clientY - rect.top
+            x: point.clientX - rect.left,
+            y: point.clientY - rect.top
         };
     }
 

@@ -10,6 +10,89 @@ use DB;
 
 class ReportesController extends Controller
 {
+    private const MESES = [
+        1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+        5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+        9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
+    ];
+
+    private function reportPeriod(Request $request): array
+    {
+        $validated = $request->validate([
+            'mes_inicio' => ['required', 'integer', 'between:1,12'],
+            'mes_fin' => ['required', 'integer', 'between:1,12'],
+            'año' => ['required', 'integer', 'between:1900,2100'],
+        ]);
+
+        $mesInicio = (int) $validated['mes_inicio'];
+        $mesFin = (int) $validated['mes_fin'];
+
+        if ($mesInicio > $mesFin) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'mes_fin' => 'El mes final debe ser igual o posterior al mes inicial.',
+            ]);
+        }
+
+        return $this->makeReportPeriod($mesInicio, $mesFin, (int) $validated['año']);
+    }
+
+    private function reportMonth(Request $request): array
+    {
+        $validated = $request->validate([
+            'mes' => ['required', 'integer', 'between:1,12'],
+            'año' => ['required', 'integer', 'between:1900,2100'],
+        ]);
+
+        return $this->makeMonthlyPeriod((int) $validated['mes'], (int) $validated['año']);
+    }
+
+    private function defaultReportPeriod(): array
+    {
+        $mes = (int) date('n');
+
+        return $this->makeReportPeriod($mes, $mes, (int) date('Y'));
+    }
+
+    private function defaultMonthlyPeriod(): array
+    {
+        return $this->makeMonthlyPeriod((int) date('n'), (int) date('Y'));
+    }
+
+    private function makeReportPeriod(int $mesInicio, int $mesFin, int $anio): array
+    {
+        return [
+            'meses' => self::MESES,
+            'mesInicio' => $mesInicio,
+            'mesFin' => $mesFin,
+            'anio' => $anio,
+            'periodo' => self::MESES[$mesInicio] . ' - ' . self::MESES[$mesFin] . ' ' . $anio,
+            'mesesRango' => array_slice(
+                array_values(self::MESES),
+                $mesInicio - 1,
+                $mesFin - $mesInicio + 1
+            ),
+        ];
+    }
+
+    private function makeMonthlyPeriod(int $mes, int $anio): array
+    {
+        return [
+            'meses' => self::MESES,
+            'mesSeleccionado' => $mes,
+            'mesNombre' => self::MESES[$mes],
+            'anio' => $anio,
+            'periodo' => self::MESES[$mes] . ' ' . $anio,
+        ];
+    }
+
+    private function closedOrdersForMonth(array $period)
+    {
+        return DB::table('pedidomaterial as pedido')
+            ->where('pedido.estado', 'CERRADO')
+            ->where('pedido.mes', $period['mesNombre'])
+            ->whereYear('pedido.fecha', $period['anio']);
+    }
+
 
     public function porclientescargar(Request $request)
     {
@@ -411,212 +494,235 @@ class ReportesController extends Controller
     }
 
 
-    //esta funcion ya fue reemplazada
     public function materialadicargar(Request $request)
     {
-        $mesActual = date('m');
-        $añoActual = date('Y');
+        $period = $this->reportPeriod($request);
+        $base = DB::table('pedidomaterial')
+            ->where('pedidomaterial.estado', 'CERRADO')
+            ->whereIn('pedidomaterial.mes', $period['mesesRango'])
+            ->whereYear('pedidomaterial.fecha', $period['anio']);
 
-
-
-        // Array de meses en español
-        $meses = [
-            1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 
-            5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto', 
-            9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
-        ];
-        
-
-        $mes_inicio = $request->get('mes_inicio');
-        $mes_fin    = $request->get('mes_fin');
-        $año        = $request->get('año');
-
-        // Convierte los números de mes a los nombres en español
-        $mes_inicio_nombre = $meses[$mes_inicio];
-        $mes_fin_nombre = $meses[$mes_fin];
-
-        /*
-        // Consulta basada en el mes y año
-        $pedidos = PedidoMaterial::where('estado', 'CERRADO')
-                    ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
-                    ->whereYear('fecha', $año) // Filtrar por año
-                    ->leftJoin('pedido_material_add', 'pedido_material_add.pedido_material_id', '=', 'pedidomaterial.id')
-                    ->leftJoin('pedido_utensilio_add', 'pedido_utensilio_add.pedido_material_id', '=', 'pedidomaterial.id')//nuevo para utensilio
-                    ->leftJoin('materiales_adicionales', 'materiales_adicionales.id', '=', 'pedido_material_add.material_adicional_id')
-                    ->leftJoin('utensilios', 'utensilios.id', '=', 'pedido_utensilio_add.utensilio_id')//nuevo para utensilio
-                    ->select(
-                        'pedidomaterial.nombreSucursal', 
-                        'pedido_material_add.material_adicional_id',
-                        'pedido_material_add.cantidad as cantidadMaterial',
-                        //'pedido_utensilio_add.cantidad',//nuevo para utensilio
-                        'materiales_adicionales.nombre as nombreMaterial',
-                        //'utensilios.nombre as nombreUtensilio',// nuevo para utensilio
-                        // Utensilios
-                        'pedido_utensilio_add.utensilio_id',
-                        'pedido_utensilio_add.cantidad as cantidadUtensilio',
-                        'utensilios.nombre as nombreUtensilio'
-
-                    )
-                    ->with('supervisora:nombre,id') // Traer solo el campo 'nombre' de la tabla supervisora
-                    ->groupBy('pedidomaterial.nombreSucursal', 'pedido_material_add.material_adicional_id', 'pedido_material_add.cantidad', 'materiales_adicionales.nombre', 'pedido_utensilio_add.utensilio_id', 'pedido_utensilio_add.cantidad', 'utensilios.nombre')
-                    ->get();
-        */
-
-        // Obtener materiales adicionales
-        $materiales = PedidoMaterial::where('estado', 'CERRADO')
-            ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
-            ->whereYear('fecha', $año)
-            ->leftJoin('pedido_material_add', 'pedido_material_add.pedido_material_id', '=', 'pedidomaterial.id')
+        $materiales = (clone $base)
+            ->join('pedido_material_add', 'pedido_material_add.pedido_material_id', '=', 'pedidomaterial.id')
             ->leftJoin('materiales_adicionales', 'materiales_adicionales.id', '=', 'pedido_material_add.material_adicional_id')
             ->selectRaw("
-                pedidomaterial.nombreSucursal                                   AS nombreSucursal,
-                materiales_adicionales.nombre                                    AS nombreMaterial,
-                pedido_material_add.cantidad                                     AS cantidadMaterial,
-                pedido_material_add.observacion                                  AS observacionMaterial,
-                NULL                                                             AS nombreUtensilio,
-                NULL                                                             AS cantidadUtensilio,
-                NULL                                                             AS observacionUtensilio
+                pedidomaterial.nombreSucursal AS nombreSucursal,
+                pedidomaterial.mes AS mes,
+                pedidomaterial.fecha AS fecha,
+                materiales_adicionales.nombre AS nombreMaterial,
+                pedido_material_add.cantidad AS cantidadMaterial,
+                pedido_material_add.observacion AS observacionMaterial,
+                NULL AS nombreUtensilio,
+                NULL AS cantidadUtensilio,
+                NULL AS observacionUtensilio
             ");
 
-        // Obtener utensilios
-        $utensilios = PedidoMaterial::where('estado', 'CERRADO')
-            ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
-            ->whereYear('fecha', $año)
-            ->leftJoin('pedido_utensilio_add', 'pedido_utensilio_add.pedido_material_id', '=', 'pedidomaterial.id')
+        $utensilios = (clone $base)
+            ->join('pedido_utensilio_add', 'pedido_utensilio_add.pedido_material_id', '=', 'pedidomaterial.id')
             ->leftJoin('utensilios', 'utensilios.id', '=', 'pedido_utensilio_add.utensilio_id')
             ->selectRaw("
-                pedidomaterial.nombreSucursal                                   AS nombreSucursal,
-                NULL                                                             AS nombreMaterial,
-                NULL                                                             AS cantidadMaterial,
-                NULL                                                             AS observacionMaterial,
-                utensilios.nombre                                                AS nombreUtensilio,
-                pedido_utensilio_add.cantidad                                    AS cantidadUtensilio,
-                pedido_utensilio_add.observacion                                 AS observacionUtensilio
+                pedidomaterial.nombreSucursal AS nombreSucursal,
+                pedidomaterial.mes AS mes,
+                pedidomaterial.fecha AS fecha,
+                NULL AS nombreMaterial,
+                NULL AS cantidadMaterial,
+                NULL AS observacionMaterial,
+                utensilios.nombre AS nombreUtensilio,
+                pedido_utensilio_add.cantidad AS cantidadUtensilio,
+                pedido_utensilio_add.observacion AS observacionUtensilio
             ");
 
-        // Unir ambas consultas en una sola lista
-        $pedidos = $materiales->union($utensilios)->get();
+        $pedidos = DB::query()
+            ->fromSub($materiales->unionAll($utensilios), 'reporte')
+            ->orderBy('nombreSucursal')
+            ->orderBy('fecha')
+            ->orderBy('nombreMaterial')
+            ->orderBy('nombreUtensilio')
+            ->get();
 
-        return view('operaciones.materialadi', compact('mesActual', 'añoActual', 'pedidos'));
+        return view('operaciones.materialadi', array_merge($period, ['pedidos' => $pedidos]));
     }
 
-    public function materialadi(){
-        $mesActual = date('m');
-        $añoActual = date('Y');
-
-        $pedidos=[];
-        return view('operaciones.materialadi', compact('mesActual', 'añoActual','pedidos'));
+    public function materialadi()
+    {
+        return view('operaciones.materialadi', array_merge(
+            $this->defaultReportPeriod(),
+            ['pedidos' => collect()]
+        ));
     }
 
     public function pedidodemcargar(Request $request)
     {
-        $mesActual = date('m');
-        $añoActual = date('Y');
+        $period = $this->reportPeriod($request);
+        $pedidos = DB::table('pedidomaterial')
+            ->where('pedidomaterial.estado', 'CERRADO')
+            ->whereIn('pedidomaterial.mes', $period['mesesRango'])
+            ->whereYear('pedidomaterial.fecha', $period['anio'])
+            ->join('insumos', 'insumos.pedido', '=', 'pedidomaterial.id')
+            ->leftJoin('supervisoras', 'supervisoras.id', '=', 'pedidomaterial.supervisora_id')
+            ->select(
+                'pedidomaterial.nombreSucursal',
+                'pedidomaterial.mes',
+                'pedidomaterial.fecha',
+                'insumos.articulo',
+                'insumos.cantidad',
+                'supervisoras.nombre as supervisora',
+                'insumos.pedidoextra',
+                'insumos.observacion'
+            )
+            ->orderBy('pedidomaterial.nombreSucursal')
+            ->orderBy('pedidomaterial.fecha')
+            ->orderBy('insumos.articulo')
+            ->get();
 
-
-
-        // Array de meses en español
-        $meses = [
-            1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 
-            5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto', 
-            9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
-        ];
-        
-
-        $mes_inicio = $request->get('mes_inicio');
-        $mes_fin    = $request->get('mes_fin');
-        $año        = $request->get('año');
-
-        // Convierte los números de mes a los nombres en español
-        $mes_inicio_nombre = $meses[$mes_inicio];
-        $mes_fin_nombre = $meses[$mes_fin];
-
-        // Consulta basada en el mes y año
-        $pedidos = PedidoMaterial::where('estado', 'CERRADO')
-                    ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
-                    ->whereYear('fecha', $año) // Filtrar por año
-                    ->leftJoin('cliente', 'pedidomaterial.nombreSucursal', '=', 'cliente.nombre')
-                    ->leftJoin('supervisoras', 'pedidomaterial.supervisora_id', '=', 'supervisoras.id')
-                    ->leftJoin('insumos', 'insumos.pedido', '=', 'pedidomaterial.id') // Unir insumos por pedido
-                    ->leftJoin('insumo', 'insumos.articulo', '=', 'insumo.nombre') // Unir la tabla maestra insumo
-                    ->select(
-                        'pedidomaterial.nombreSucursal', 
-                        'supervisoras.nombre',
-                        'insumos.articulo',
-                        'insumos.cantidad',
-                        'insumos.pedidoextra',
-                        'insumos.observacion', 
-                        DB::raw('SUM(insumos.cantidad * insumo.monto) as total_insumos') // Total de insumos
-                    )
-                    //->select('pedidomaterial.*', 'cliente.montoP')
-                    ->with('supervisora:nombre,id') // Traer solo el campo 'nombre' de la tabla supervisora
-                    ->groupBy('pedidomaterial.nombreSucursal', 'supervisoras.nombre', 'insumos.articulo', 'insumos.cantidad', 'insumos.pedidoextra', 'insumos.observacion') 
-                    ->get();
-        
-
-        return view('operaciones.pedidodem', compact('mesActual', 'añoActual', 'pedidos'));
+        return view('operaciones.pedidodem', array_merge($period, ['pedidos' => $pedidos]));
     }
-    public function pedidodem(){
-        $mesActual = date('m');
-        $añoActual = date('Y');
-        $pedidos=[];
 
-        return view('operaciones.pedidodem', compact('mesActual', 'añoActual','pedidos'));
+    public function pedidodem()
+    {
+        return view('operaciones.pedidodem', array_merge(
+            $this->defaultReportPeriod(),
+            ['pedidos' => collect()]
+        ));
+    }
+
+    public function informeFinal()
+    {
+        return view('operaciones.informefinal', array_merge(
+            $this->defaultMonthlyPeriod(),
+            [
+                'informeGenerado' => false,
+                'resumen' => collect(),
+                'pedidoMaterial' => collect(),
+                'materialesAdicionales' => collect(),
+            ]
+        ));
+    }
+
+    public function informeFinalCargar(Request $request)
+    {
+        $period = $this->reportMonth($request);
+
+        $pedidoTotales = $this->closedOrdersForMonth($period)
+            ->leftJoin('insumos as detalle', 'detalle.pedido', '=', 'pedido.id')
+            ->leftJoin('insumo as articulo', 'articulo.nombre', '=', 'detalle.articulo')
+            ->select('pedido.nombreSucursal')
+            ->selectRaw(
+                'COALESCE(SUM(COALESCE(detalle.pedidoextra, 0) * COALESCE(articulo.monto, 0)), 0) AS total_pedido'
+            )
+            ->groupBy('pedido.nombreSucursal');
+
+        $adicionalesTotales = $this->closedOrdersForMonth($period)
+            ->join('pedido_material_add as detalle', 'detalle.pedido_material_id', '=', 'pedido.id')
+            ->leftJoin('materiales_adicionales as articulo', 'articulo.id', '=', 'detalle.material_adicional_id')
+            ->select('pedido.nombreSucursal')
+            ->selectRaw(
+                'COALESCE(SUM(COALESCE(detalle.cantidad, 0) * COALESCE(articulo.monto, 0)), 0) AS total_adicional'
+            )
+            ->groupBy('pedido.nombreSucursal');
+
+        $resumen = DB::table('cliente')
+            ->leftJoinSub($pedidoTotales, 'pedido_mes', function ($join) {
+                $join->on('pedido_mes.nombreSucursal', '=', 'cliente.nombre');
+            })
+            ->leftJoinSub($adicionalesTotales, 'adicional_mes', function ($join) {
+                $join->on('adicional_mes.nombreSucursal', '=', 'cliente.nombre');
+            })
+            ->select('cliente.nombre as contrato')
+            ->selectRaw('COALESCE(cliente.montoP, 0) AS presupuesto')
+            ->selectRaw('COALESCE(pedido_mes.total_pedido, 0) AS pedido')
+            ->selectRaw('COALESCE(adicional_mes.total_adicional, 0) AS adicional')
+            ->selectRaw(
+                'COALESCE(pedido_mes.total_pedido, 0) + COALESCE(adicional_mes.total_adicional, 0) AS pedido_total'
+            )
+            ->selectRaw(
+                'COALESCE(cliente.montoP, 0) - COALESCE(pedido_mes.total_pedido, 0) - COALESCE(adicional_mes.total_adicional, 0) AS monto_diferencia'
+            )
+            ->selectRaw(
+                'CASE WHEN COALESCE(pedido_mes.total_pedido, 0) + COALESCE(adicional_mes.total_adicional, 0) > COALESCE(cliente.montoP, 0) THEN 1 ELSE 0 END AS excedido'
+            )
+            ->orderBy('cliente.nombre')
+            ->get();
+
+        $pedidoMaterial = $this->closedOrdersForMonth($period)
+            ->join('insumos as detalle', 'detalle.pedido', '=', 'pedido.id')
+            ->leftJoin('insumo as articulo', 'articulo.nombre', '=', 'detalle.articulo')
+            ->select(
+                'pedido.nombreSucursal as contrato',
+                'detalle.articulo as producto',
+                'detalle.cantidad',
+                'detalle.pedidoextra',
+                'detalle.observacion'
+            )
+            ->selectRaw('COALESCE(articulo.monto, 0) AS precio_unitario')
+            ->selectRaw(
+                'COALESCE(detalle.pedidoextra, 0) * COALESCE(articulo.monto, 0) AS costo_total'
+            )
+            ->orderBy('pedido.nombreSucursal')
+            ->orderBy('detalle.articulo')
+            ->get();
+
+        $materialesAdicionales = $this->closedOrdersForMonth($period)
+            ->join('pedido_material_add as detalle', 'detalle.pedido_material_id', '=', 'pedido.id')
+            ->leftJoin('materiales_adicionales as articulo', 'articulo.id', '=', 'detalle.material_adicional_id')
+            ->select(
+                'pedido.nombreSucursal as contrato',
+                'articulo.nombre as producto',
+                'detalle.cantidad',
+                'detalle.observacion'
+            )
+            ->selectRaw('COALESCE(articulo.monto, 0) AS precio_unitario')
+            ->selectRaw(
+                'COALESCE(detalle.cantidad, 0) * COALESCE(articulo.monto, 0) AS costo_total'
+            )
+            ->orderBy('pedido.nombreSucursal')
+            ->orderBy('articulo.nombre')
+            ->get();
+
+        return view('operaciones.informefinal', array_merge($period, [
+            'informeGenerado' => true,
+            'resumen' => $resumen,
+            'pedidoMaterial' => $pedidoMaterial,
+            'materialesAdicionales' => $materialesAdicionales,
+        ]));
     }
 
 
     public function controldeccargar(Request $request)
     {
-        $mesActual = date('m');
-        $añoActual = date('Y');
+        $period = $this->reportPeriod($request);
+        $gastos = DB::table('pedidomaterial as pedido')
+            ->where('pedido.estado', 'CERRADO')
+            ->whereIn('pedido.mes', $period['mesesRango'])
+            ->whereYear('pedido.fecha', $period['anio'])
+            ->leftJoin('insumos as detalle', 'detalle.pedido', '=', 'pedido.id')
+            ->leftJoin('insumo as articulo', 'articulo.nombre', '=', 'detalle.articulo')
+            ->select('pedido.nombreSucursal', 'pedido.supervisora_id')
+            ->selectRaw('COALESCE(SUM(COALESCE(detalle.pedidoextra, 0) * COALESCE(articulo.monto, 0)), 0) AS total_insumos')
+            ->groupBy('pedido.nombreSucursal', 'pedido.supervisora_id');
 
+        $pedidos = DB::query()
+            ->fromSub($gastos, 'gastos')
+            ->leftJoin('cliente', 'cliente.nombre', '=', 'gastos.nombreSucursal')
+            ->leftJoin('supervisoras', 'supervisoras.id', '=', 'gastos.supervisora_id')
+            ->select(
+                'gastos.nombreSucursal',
+                DB::raw('COALESCE(cliente.montoP, 0) AS montoP'),
+                'supervisoras.nombre',
+                'gastos.total_insumos'
+            )
+            ->groupBy('gastos.nombreSucursal', 'cliente.montoP', 'supervisoras.nombre', 'gastos.total_insumos')
+            ->orderBy('gastos.nombreSucursal')
+            ->get();
 
-
-        // Array de meses en español
-        $meses = [
-            1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 
-            5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto', 
-            9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
-        ];
-        
-
-        $mes_inicio = $request->get('mes_inicio');
-        $mes_fin    = $request->get('mes_fin');
-        $año        = $request->get('año');
-
-        // Convierte los números de mes a los nombres en español
-        $mes_inicio_nombre = $meses[$mes_inicio];
-        $mes_fin_nombre = $meses[$mes_fin];
-
-        // Consulta basada en el mes y año
-        
-
-        $pedidos = PedidoMaterial::where('estado', 'CERRADO')
-                    ->whereIn('mes', array_slice($meses, $mes_inicio - 1, $mes_fin - $mes_inicio + 1))
-                    ->whereYear('fecha', $año) // Filtrar por año
-                    ->leftJoin('cliente', 'pedidomaterial.nombreSucursal', '=', 'cliente.nombre')
-                    ->leftJoin('supervisoras', 'pedidomaterial.supervisora_id', '=', 'supervisoras.id')
-                    ->leftJoin('insumos', 'insumos.pedido', '=', 'pedidomaterial.id') // Unir insumos por pedido
-                    ->leftJoin('insumo', 'insumos.articulo', '=', 'insumo.nombre') // Unir la tabla maestra insumo
-                    ->select(
-                        'pedidomaterial.nombreSucursal', 
-                        'cliente.montoP',
-                        'supervisoras.nombre', 
-                        DB::raw('SUM(insumos.pedidoextra * insumo.monto) as total_insumos') // Total de insumos
-                    )
-                    //->select('pedidomaterial.*', 'cliente.montoP')
-                    ->with('supervisora:nombre,id') // Traer solo el campo 'nombre' de la tabla supervisora
-                    ->groupBy('pedidomaterial.nombreSucursal', 'cliente.montoP', 'supervisoras.nombre') // Agrupar por el ID de PedidoMaterial para sumar correctamente
-                    ->get();
-        
-
-        return view('operaciones.controldec', compact('mesActual', 'añoActual', 'pedidos'));
+        return view('operaciones.controldec', array_merge($period, ['pedidos' => $pedidos]));
     }
-    public function controldec(){
-        $mesActual = date('m');
-        $añoActual = date('Y');
 
-        $pedidos=[];
-        return view('operaciones.controldec', compact('mesActual', 'añoActual','pedidos'));
+    public function controldec()
+    {
+        return view('operaciones.controldec', array_merge(
+            $this->defaultReportPeriod(),
+            ['pedidos' => collect()]
+        ));
     }
 }

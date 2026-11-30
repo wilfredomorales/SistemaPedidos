@@ -79,15 +79,22 @@ class SupervisoraController extends Controller
             $supervisora->foto = $path;
         }
         */
-        // Guardar la firma si se ha proporcionado
-        if ($request->has('firma')) {
-            $image = $request->input('firma'); // El valor es el data URL de la imagen
-            $image = str_replace('data:image/png;base64,', '', $image);
-            $image = str_replace(' ', '+', $image);
+        $firma = $request->input('firma');
+        $prefijoFirma = 'data:image/png;base64,';
+
+        if (is_string($firma) && strpos($firma, $prefijoFirma) === 0) {
+            $image = base64_decode(substr($firma, strlen($prefijoFirma)), true);
+
+            if ($image === false) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'firma' => 'La firma enviada no tiene un formato válido.',
+                ]);
+            }
+
             $imageName = $supervisora->ci . '.png'; // Asumimos que el campo CI es único
 
             // Guardar la imagen en la carpeta "firmas"
-            \File::put(public_path('firmas') . '/' . $imageName, base64_decode($image));
+            \File::put(public_path('firmas') . '/' . $imageName, $image);
 
             // Guardar la dirección de la imagen en el campo "firma"
             $supervisora->firma = $imageName;

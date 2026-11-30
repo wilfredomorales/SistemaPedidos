@@ -14,12 +14,16 @@ return new class extends Migration
     public function up()
     {
         Schema::create('pedido_utensilio_add', function (Blueprint $table) {
+            $table->charset = 'utf8mb4';
+            $table->collation = 'utf8mb4_unicode_ci';
             $table->id();
-            $table->foreignId('pedido_material_id')->constrained()->onDelete('cascade');
-            $table->foreignId('utensilio_id')->constrained('utensilios')->onDelete('cascade');
+            $table->unsignedBigInteger('pedido_material_id');
+            $table->unsignedBigInteger('utensilio_id');
             $table->integer('cantidad');
             $table->string('unidad');
             $table->timestamps();
+            $table->string('observacion')->nullable();
+            $table->string('foto', 200)->nullable();
         });
     }
 
