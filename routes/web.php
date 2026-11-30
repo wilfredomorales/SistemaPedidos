@@ -20,7 +20,12 @@ Route::get('reportes/controldec', [App\Http\Controllers\Operaciones\ReportesCont
 Route::get('reportes/pedidodem', [App\Http\Controllers\Operaciones\ReportesController::class, 'pedidodem'])->name('reportes.pedidodem');
 Route::get('reportes/materialadi', [App\Http\Controllers\Operaciones\ReportesController::class, 'materialadi'])->name('reportes.materialadi');
 
+Route::get('reportes/porclientes', [App\Http\Controllers\Operaciones\ReportesController::class, 'porclientes'])->name('reportes.porclientes');
+
 Route::post('reportes/controldeccargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'controldeccargar'])->name('reportes.controldeccargar');
+
+Route::post('reportes/porclientescargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'porclientescargar'])->name('reportes.porclientescargar');
+
 Route::post('reportes/pedidodemcargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'pedidodemcargar'])->name('reportes.pedidodemcargar');
 Route::post('reportes/materialadicargar',[App\Http\Controllers\Operaciones\ReportesController::class, 'materialadicargar'])->name('reportes.materialadicargar');
 
@@ -31,6 +36,10 @@ Route::post('/utensilios/import', [App\Http\Controllers\Operaciones\MaterialAdic
 
 /*ADJUNTAR PDF*/
 Route::post('/operaciones/pedidos/{pedido}/adjuntar-pdf', [App\Http\Controllers\Operaciones\PedidoMaterialController::class, 'adjuntarPdf'])->name('operaciones.pedidos.adjuntarPdf');
+
+
+/*ELIMINAR PEDIDO FLOTANTE*/
+Route::post('/operaciones/pedidos/{pedido}/eliminarflotante', [App\Http\Controllers\Operaciones\PedidoMaterialController::class, 'eliminarflotante'])->name('operaciones.pedidos.eliminarflotante');
 
 
 

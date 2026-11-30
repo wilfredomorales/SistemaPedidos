@@ -204,6 +204,7 @@ class ReportesController extends Controller
                     ->groupBy('pedidomaterial.nombreSucursal', 'cliente.montoP', 'supervisoras.nombre') // Agrupar por el ID de PedidoMaterial para sumar correctamente
                     ->get();
         
+        //dd($pedidos);
 
         return view('operaciones.controldec', compact('mesActual', 'añoActual', 'pedidos'));
     }

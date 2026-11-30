@@ -202,6 +202,12 @@
                   <p>MATERIAL ADICIONAL</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/porclientes')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>REPORTE POR CLIENTES</p>
+                </a>
+              </li>
             </ul>
           </li>
           <li class="nav-item">

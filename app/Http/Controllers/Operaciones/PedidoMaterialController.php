@@ -19,6 +19,20 @@ use App\Imports\PedidosImport;
 class PedidoMaterialController extends Controller
 {
 
+
+    public function eliminarflotante ($id)
+    {
+        $pedido = PedidoMaterial::findOrFail($id);
+        //Cambiar el estado del pedido a ELIMINADO(eliminacion logica)
+        $pedido->estado = 'ELIMINADO';
+        $pedido->save();
+        
+
+        // Redireccionar a la página anterior o a una ruta específica
+        return redirect()->back()->with('success', 'Pedido eliminado correctamente');
+           
+    }
+
      public function destroyUtensilio($pedidoId, $utensilioId)
     {
         // Obtener el pedido y desvincular el utensilio

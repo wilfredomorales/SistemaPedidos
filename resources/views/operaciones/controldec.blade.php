@@ -202,6 +202,12 @@
                   <p>MATERIAL ADICIONAL</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/porclientes')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>REPORTE POR CLIENTES</p>
+                </a>
+              </li>
             </ul>
           </li>
           <li class="nav-item">
@@ -335,11 +341,13 @@
             </tr>
         </thead>
         <tbody>
+
             @foreach ($pedidos as $pedido)
 			<tr>
 			    <td>{{ $pedido->nombreSucursal }}</td>
 			    <td>{{ $pedido->nombre }}</td>
 			    <td>{{ $pedido->montoP }}</td>
+          {{dd($pedido)}}
 			    <td>{{ $pedido->total_insumos }}</td>
 			    <td>{{ $pedido->montoP - $pedido->total_insumos }}</td>
 			    <td>

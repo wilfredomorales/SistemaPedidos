@@ -184,7 +184,30 @@
               </p>
             </a>
             <ul class="nav nav-treeview">
-              
+              <li class="nav-item">
+                <a href="{{url('reportes/controldec')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>CONTROL DE COMPENSACIONES</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/pedidodem')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>PEDIDO DE MATERIAL</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/materialadi')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>MATERIAL ADICIONAL</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/porclientes')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>REPORTE POR CLIENTES</p>
+                </a>
+              </li>
             </ul>
           </li>
           <li class="nav-item">

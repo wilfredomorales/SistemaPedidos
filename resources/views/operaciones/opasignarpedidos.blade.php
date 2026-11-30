@@ -184,7 +184,30 @@
               </p>
             </a>
             <ul class="nav nav-treeview">
-              
+              <li class="nav-item">
+                <a href="{{url('reportes/controldec')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>CONTROL DE COMPENSACIONES</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/pedidodem')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>PEDIDO DE MATERIAL</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/materialadi')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>MATERIAL ADICIONAL</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{url('reportes/porclientes')}}" class="nav-link">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>REPORTE POR CLIENTES</p>
+                </a>
+              </li>
             </ul>
           </li>
           <li class="nav-item">
@@ -277,16 +300,48 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <button>a</button>
-                                            <button>b</button>
-                                            <button>c</button>
-                                        </td>
+                                          <a href="#" class="btn btn-sm btn-danger" data-toggle="modal" data-target="#eliminarModal{{ $pedido->id }}">
+                                <i class="fas fa-trash"></i> Eliminar</a>
+                                      </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                 </div>
+
+
+
+<!-- Modales para eliminar pedido asignado -->
+@foreach($pedidosAsignados as $pedido)
+<div class="modal fade" id="eliminarModal{{ $pedido->id }}" tabindex="-1" role="dialog" aria-labelledby="eliminarModalLabel{{ $pedido->id }}" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="adjuntarPdfModalLabelConfirmado{{ $pedido->id }}">ELIMINAR PEDIDO ASIGNADO #{{ $pedido->id }} --{{ $pedido->nombreSucursal }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form action="{{ route('operaciones.pedidos.eliminarflotante', $pedido->id) }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-body">
+                    <h4 class="mb-3">¿Estás seguro de eliminar este pedido?</h4>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="submit" class="btn btn-danger" id="confirmarEliminar">
+                    <i class="fas fa-trash"></i> Sí, Eliminar
+                </button>
+              </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endforeach
+
 
   <div class="card card-success">
     <div class="card-header">
@@ -470,21 +525,23 @@
                         <table id="example5" class="table table-hover text-nowrap">
                             <thead>
                                 <tr>
+                                    <th>Mes</th>
+                                    <th>Fecha</th>
                                     <th>Supervisora</th>
                                     <th>Pedido</th>
                                     <th>Estado</th>
-                                    <th>Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($pedidosCerrados as $pedido)
                                     <tr>
+                                        <td>{{ $pedido->mes }}</td>
+                                        <td>{{ $pedido->fecha}}</td>
                                         <td>{{ $pedido->supervisora->nombre }}</td>
                                         <td>{{ $pedido->nombreSucursal }}</td>
                                         <td>
                                             <span class="badge badge-danger">Cerrado</span>
                                         </td>
-                                        <td></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -587,7 +644,8 @@
   $(function () {
     $("#example5").DataTable({
       "responsive": true, "lengthChange": false, "autoWidth": false,
-      "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"]
+      "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"],
+      "order": [[0, 'desc']] // Orden descendente por la primera columna
     }).buttons().container().appendTo('#example5_wrapper .col-md-6:eq(0)');
     $('#example6').DataTable({
       "paging": true,
