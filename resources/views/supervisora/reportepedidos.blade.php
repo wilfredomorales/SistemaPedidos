@@ -39,7 +39,7 @@
                 <h5 class="mb-0">Resultados del Reporte</h5>
             </div>
     <div class="card-body">
-                <div class="table-responsive">
+                <div class="table-responsive supervisora-table-wrap">
                     <table class="table table-bordered table-striped table-hover">
                         <thead class="thead-dark">
                             <tr>

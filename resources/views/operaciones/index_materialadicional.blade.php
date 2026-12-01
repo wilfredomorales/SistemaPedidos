@@ -84,6 +84,10 @@
                         <label for="file">Subir archivo Excel:</label>
                         <input type="file" class="form-control" name="file" accept=".xlsx, .xls" required>
                     </div>
+                    <small class="form-text text-muted mb-3">
+                        Columnas en este orden (encabezados en la primera fila): <strong>codigo, articulo, unidad, costo</strong>.
+                        Obligatorios: codigo y costo.
+                    </small>
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <label for="mes_importacion">Mes de vigencia</label>

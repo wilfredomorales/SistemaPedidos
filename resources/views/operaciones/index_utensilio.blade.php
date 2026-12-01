@@ -73,6 +73,10 @@
                         <label for="file">Subir archivo Excel:</label>
                         <input type="file" class="form-control" name="file" accept=".xlsx, .xls" required>
                     </div>
+                    <small class="form-text text-muted mb-3">
+                        Columnas en este orden (encabezados en la primera fila): <strong>nombre, unidad, monto</strong>.
+                        nombre es obligatorio.
+                    </small>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-primary">Cargar</button>

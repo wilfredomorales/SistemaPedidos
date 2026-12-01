@@ -49,8 +49,7 @@
                 <button type="submit" class="btn btn-success">Exportar tablas a Excel</button>
             </form>
             <div class="alert alert-info">
-                Se consideran pedidos cerrados. Pedido se calcula como PEDIDO (pedidoextra) por precio unitario del insumo.
-                Material adicional se calcula como cantidad por precio unitario; no incluye utensilios.
+                Se consideran pedidos cerrados.  no incluye utensilios.
             </div>
 
             <h2 class="h4 mt-4">Resumen por contrato</h2>

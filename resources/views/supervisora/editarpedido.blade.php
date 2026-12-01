@@ -28,6 +28,7 @@
                   <h4 class="text-center">INSUMOS</h4>
                   <form id="guardarInsumosForm">
                     @csrf
+                  <div class="table-responsive supervisora-table-wrap">
                   <table class="table table-bordered">
                       <thead class="thead-dark">
                           <tr>
@@ -57,6 +58,7 @@
                           @endforeach
                       </tbody>
                   </table>
+                  </div>
 
                 <!-- Botón Guardar Insumos -->
                 <div class="text-center mt-4">
@@ -113,6 +115,7 @@
                
                   
                 <!-- Tabla de MATERIALES ADICIONALES -->
+                <div class="table-responsive supervisora-table-wrap">
                 <table id="tablaMateriales" class="table table-bordered">
                     <thead class="thead-dark">
                         <tr>
@@ -150,6 +153,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
 
 
 
@@ -204,6 +208,7 @@
 
                   <!-- Tabla de Utensilios -->
                  
+                  <div class="table-responsive supervisora-table-wrap">
                   <table id="tablaUtensilios" class="table table-bordered" >
                       <thead class="thead-dark">
                           <tr>
@@ -241,6 +246,7 @@
         @endforeach
     </tbody>
 </table>
+                  </div>
 
 
              <form action="{{ route('supervisora.pedidos.updateFirma', $pedido->id) }}" method="POST">

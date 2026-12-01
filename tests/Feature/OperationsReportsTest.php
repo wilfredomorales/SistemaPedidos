@@ -6,6 +6,9 @@ use App\Exports\InformeFinalExport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Tests\TestCase;
 
 class OperationsReportsTest extends TestCase
@@ -257,6 +260,7 @@ class OperationsReportsTest extends TestCase
     public function test_final_analysis_exports_all_result_tables_to_excel()
     {
         $this->createClosedOrder();
+        DB::table('cliente')->where('nombre', 'Sucursal Demo')->update(['montoP' => 20]);
         Excel::fake();
 
         $this->post(route('reportes.informefinal.exportar'), [
@@ -270,16 +274,59 @@ class OperationsReportsTest extends TestCase
             }
 
             $sheets = $export->sheets();
+            $styles = $sheets[0]->styles(new Worksheet(new Spreadsheet()));
 
             return count($sheets) === 3
                 && $sheets[0]->title() === 'Resumen por contrato'
                 && $sheets[0]->array()[0][0] === 'Sucursal Demo'
                 && (float) $sheets[0]->array()[0][3] === 40.0
+                && $sheets[0]->array()[0][5] === 'Se pasó del presupuesto'
+                && $styles['F3']['fill']['startColor']['rgb'] === 'F8D7DA'
+                && $styles['G3']['font']['color']['rgb'] === 'DC3545'
                 && $sheets[1]->title() === 'Pedido de material'
                 && $sheets[1]->array()[0][1] === 'Detergente'
                 && $sheets[2]->title() === 'Material adicional'
                 && $sheets[2]->array()[0][1] === 'Escoba';
         });
+    }
+
+    public function test_final_analysis_excel_applies_red_styles_to_over_budget_cells()
+    {
+        $export = new InformeFinalExport('Enero 2026', collect([
+            (object) [
+                'contrato' => 'Sucursal Excedida',
+                'pedido' => 80,
+                'adicional' => 40,
+                'pedido_total' => 120,
+                'presupuesto' => 100,
+                'excedido' => true,
+                'monto_diferencia' => -20,
+            ],
+            (object) [
+                'contrato' => 'Sucursal Dentro',
+                'pedido' => 60,
+                'adicional' => 20,
+                'pedido_total' => 80,
+                'presupuesto' => 100,
+                'excedido' => false,
+                'monto_diferencia' => 20,
+            ],
+        ]), collect(), collect());
+        $xlsx = Excel::raw($export, \Maatwebsite\Excel\Excel::XLSX);
+        $temporaryFile = tempnam(sys_get_temp_dir(), 'informe-final-');
+
+        try {
+            file_put_contents($temporaryFile, $xlsx);
+            $spreadsheet = IOFactory::createReader('Xlsx')->load($temporaryFile);
+            $sheet = $spreadsheet->getSheetByName('Resumen por contrato');
+
+            $this->assertSame('F8D7DA', $sheet->getStyle('F3')->getFill()->getStartColor()->getRGB());
+            $this->assertSame('721C24', $sheet->getStyle('F3')->getFont()->getColor()->getRGB());
+            $this->assertSame('DC3545', $sheet->getStyle('G3')->getFont()->getColor()->getRGB());
+            $this->assertSame('none', $sheet->getStyle('F4')->getFill()->getFillType());
+        } finally {
+            unlink($temporaryFile);
+        }
     }
 
     private function createClosedOrder(): void

@@ -19,6 +19,7 @@
               <div class="card-body">
                   <!-- Tabla de Insumos -->
                   <h4 class="text-center">INSUMOS</h4>
+                  <div class="table-responsive supervisora-table-wrap">
                   <table class="table table-bordered">
                       <thead class="thead-dark">
                           <tr>
@@ -48,6 +49,7 @@
                           @endforeach
                       </tbody>
                   </table>
+                  </div>
 
            
 
@@ -60,6 +62,7 @@
                   
                 <!-- Tabla de MATERIALES ADICIONALES -->
                 <h4 class="text-center">MATERIALES ADICIONALES</h4>
+                <div class="table-responsive supervisora-table-wrap">
                 <table id="tablaMateriales" class="table table-bordered">
                     <thead class="thead-dark">
                         <tr>
@@ -80,6 +83,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
 
 
 
@@ -91,6 +95,7 @@
                 
                   <!-- Tabla de Utensilios -->
                  
+                  <div class="table-responsive supervisora-table-wrap">
                   <table id="tablaUtensilios" class="table table-bordered" >
                       <thead class="thead-dark">
                           <tr>
@@ -111,6 +116,7 @@
         @endforeach
     </tbody>
 </table>
+                  </div>
 
 
                   <!-- Sección de Firma -->

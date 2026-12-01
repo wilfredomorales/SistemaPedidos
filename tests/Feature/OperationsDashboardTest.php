@@ -24,6 +24,80 @@ class OperationsDashboardTest extends TestCase
             ->assertSee('Ver pedidos del mes');
     }
 
+    public function test_operations_menu_shows_the_signed_in_user_with_a_default_person_icon()
+    {
+        $roleId = DB::table('roles')->insertGetId([
+            'name' => 'OPERACIONES',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $user = $this->createUser($roleId);
+        $user->name = 'María González';
+        $user->save();
+
+        $this->actingAs($user)
+            ->get('/operaciones')
+            ->assertOk()
+            ->assertSee('María González')
+            ->assertSee('fa-user')
+            ->assertSee('Cerrar sesión')
+            ->assertDontSee('NOMBRE DE USUARIO')
+            ->assertDontSee('user2-160x160.jpg');
+    }
+
+    public function test_legacy_operations_report_uses_the_shared_layout()
+    {
+        $html = view('operaciones.controldec', [
+            'periodo' => null,
+            'meses' => [],
+            'mesInicio' => 1,
+            'mesFin' => 1,
+            'anio' => 2026,
+            'pedidos' => collect(),
+            'errors' => new \Illuminate\Support\MessageBag(),
+        ])->render();
+
+        $this->assertStringContainsString('operaciones-layout', $html);
+        $this->assertStringContainsString('operaciones.css', $html);
+        $this->assertStringContainsString('Control de Compensaciones', $html);
+        $this->assertStringContainsString('dataTables.bootstrap4.min.js', $html);
+    }
+
+    public function test_supervisor_home_shows_the_user_and_current_month_calendar()
+    {
+        $user = User::factory()->create([
+            'name' => 'Lucía Supervisora',
+            'role_id' => 1,
+            'id_userp' => 0,
+        ]);
+
+        $this->actingAs($user)
+            ->get('/supervisor')
+            ->assertOk()
+            ->assertSee('Lucía Supervisora')
+            ->assertSee('Calendario')
+            ->assertSee(\Carbon\Carbon::today()->toDateString())
+            ->assertSee(route('supervisora.pedidos.index'), false)
+            ->assertSee(route('supervisora.reportepedidos'), false)
+            ->assertDontSee('New Orders')
+            ->assertDontSee('To Do List');
+    }
+
+    public function test_supervisor_orders_view_uses_the_shared_layout_and_responsive_tables()
+    {
+        $html = view('supervisora.suppedidomaterial', [
+            'pedidosAsig' => collect(),
+            'pedidosConf' => collect(),
+            'pedidosObse' => collect(),
+        ])->render();
+
+        $this->assertStringContainsString('operaciones-layout', $html);
+        $this->assertStringContainsString('operaciones.css', $html);
+        $this->assertStringContainsString('Pedidos Asignados', $html);
+        $this->assertStringContainsString('dataTables.bootstrap4.min.js', $html);
+        $this->assertSame(3, substr_count($html, 'table-responsive supervisora-table-wrap'));
+    }
+
     public function test_dashboard_metrics_only_count_orders_for_selected_month_and_year()
     {
         $this->insertOrder('NUEVO', '2026-01-03');

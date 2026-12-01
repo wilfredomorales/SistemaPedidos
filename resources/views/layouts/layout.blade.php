@@ -18,13 +18,15 @@
   <link rel="stylesheet" href="{{asset('assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css')}}">
   <!-- Theme style -->
   <link rel="stylesheet" href="{{asset('assets/css/adminlte.min.css')}}">
+  <link rel="stylesheet" href="{{asset('css/operaciones.css')}}">
   <!-- Daterange picker -->
   <link rel="stylesheet" href="{{asset('assets/plugins/daterangepicker/daterangepicker.css')}}">
   <!-- summernote -->
   <link rel="stylesheet" href="{{asset('assets/plugins/summernote/summernote-bs4.min.css')}}">
   @yield('css')
 </head>
-<body class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition sidebar-mini layout-fixed operaciones-layout">
+@php($operationsUserName = auth()->user() ? auth()->user()->name : 'Usuario')
 <div class="wrapper">
 
   <!-- Preloader -->
@@ -46,9 +48,36 @@
 
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
+      @auth
+      <li class="nav-item dropdown">
+        <button type="button" class="nav-link operaciones-profile-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          <span class="operaciones-avatar operaciones-avatar--small" aria-hidden="true"><i class="fas fa-user"></i></span>
+          <span class="operaciones-profile-name">{{ auth()->user()->name }}</span>
+          <i class="fas fa-chevron-down operaciones-profile-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-right operaciones-profile-menu">
+          <div class="operaciones-profile-summary">
+            <span class="operaciones-avatar operaciones-avatar--large" aria-hidden="true"><i class="fas fa-user"></i></span>
+            <div class="operaciones-profile-details">
+              <span class="operaciones-profile-label">Sesión iniciada</span>
+              <strong>{{ auth()->user()->name }}</strong>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="dropdown-item operaciones-logout">
+              <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+              Cerrar sesión
+            </button>
+          </form>
+        </div>
+      </li>
+      @endauth
       <li class="nav-item">
         <a class="nav-link" data-widget="fullscreen" href="#" role="button">
-          <i class="fas fa-expand-arrows-alt"></i>
+          <i class="fas fa-expand-arrows-alt" aria-hidden="true"></i>
+          <span class="sr-only">Pantalla completa</span>
         </a>
       </li>
     </ul>
@@ -58,27 +87,28 @@
   <!-- Main Sidebar Container -->
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="{{ route('operaciones') }}" class="brand-link">
-      <img src="{{asset('assets/img/AdminLTELogo.png')}}" alt="ESTRELLA LOGO" class="brand-image img-circle elevation-3" style="opacity: .8">
+    <a href="{{ route('operaciones') }}" class="brand-link operaciones-brand">
+      <img src="{{asset('assets/img/AdminLTELogo.png')}}" alt="" class="brand-image img-circle elevation-3" style="opacity: .8">
       <span class="brand-text font-weight-light">OPERACIONES</span>
     </a>
 
     <!-- Sidebar -->
     <div class="sidebar">
       <!-- Sidebar user panel (optional) -->
-      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-        <div class="image">
-          <img src="{{asset('assets/img/user2-160x160.jpg')}}" class="img-circle elevation-2" alt="User Image">
+      <div class="user-panel operaciones-user-panel mt-3 pb-3 mb-3 d-flex">
+        <div class="image operaciones-user-image">
+          <span class="operaciones-avatar" aria-hidden="true"><i class="fas fa-user"></i></span>
         </div>
-        <div class="info">
-          <span class="d-block">NOMBRE DE USUARIO</span>
+        <div class="info operaciones-user-info">
+          <span class="operaciones-user-label">Usuario</span>
+          <span class="d-block operaciones-user-name">{{ $operationsUserName }}</span>
         </div>
       </div>
 
       <!-- SidebarSearch Form -->
       <div class="form-inline">
         <div class="input-group" data-widget="sidebar-search">
-          <input class="form-control form-control-sidebar" type="search" placeholder="Search" aria-label="Search">
+          <input class="form-control form-control-sidebar" type="search" placeholder="Buscar en el menú" aria-label="Buscar en el menú">
           <div class="input-group-append">
             <button class="btn btn-sidebar">
               <i class="fas fa-search fa-fw"></i>
@@ -90,53 +120,49 @@
       <!-- Sidebar Menu -->
       <nav class="mt-2">
         <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-          <!-- Add icons to the links using the .nav-icon class
-               with font-awesome or any other icon font library -->
-        
           <li class="nav-item">
             <a href="#" class="nav-link">
-              <i class="nav-icon fas fa-copy"></i>
+              <i class="nav-icon fas fa-folder-open"></i>
               <p>
-                CONTRATOS
+                Contratos
                 <i class="fas fa-angle-left right"></i>
-                <span class="badge badge-info right">6</span>
               </p>
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
                 <a href="{{url('operaciones/clientes')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>CLIENTE</p>
+                  <i class="nav-icon fas fa-address-book"></i>
+                  <p>Clientes</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="{{url('operaciones/pedidomaterial')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>PEDIDO DE MATERIAL</p>
+                  <i class="nav-icon fas fa-box-open"></i>
+                  <p>Pedido de material</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="{{url('operaciones/asignarpedidos')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>ASIGNAR PEDIDOS DE MATERIAL</p>
+                  <i class="nav-icon fas fa-tasks"></i>
+                  <p>Asignar pedidos de material</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="{{url('materiales')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>GESTIONAR MATERIALES ADICIONALES</p>
+                  <i class="nav-icon fas fa-puzzle-piece"></i>
+                  <p>Materiales adicionales</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="{{url('utensilios')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>GESTIONAR UTENSILIOS</p>
+                  <i class="nav-icon fas fa-tools"></i>
+                  <p>Utensilios</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="{{url('operaciones/supervisoras')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>SUPERVISORAS</p>
+                  <i class="nav-icon fas fa-user-tie"></i>
+                  <p>Supervisoras</p>
                 </a>
               </li>
               
@@ -144,83 +170,58 @@
           </li>
           <li class="nav-item">
             <a href="#" class="nav-link">
-              <i class="nav-icon fas fa-chart-pie"></i>
+              <i class="nav-icon fas fa-chart-bar"></i>
               <p>
-                REPORTES
+                Reportes
                 <i class="right fas fa-angle-left"></i>
               </p>
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
                 <a href="{{url('reportes/controldec')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>CONTROL DE COMPENSACIONES</p>
+                  <i class="nav-icon fas fa-file-invoice-dollar"></i>
+                  <p>Control de compensaciones</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="{{url('reportes/pedidodem')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>PEDIDO DE MATERIAL</p>
+                  <i class="nav-icon fas fa-file-alt"></i>
+                  <p>Pedido de material</p>
                 </a>
               </li>
               <li class="nav-item">
                 <a href="{{url('reportes/materialadi')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>MATERIAL ADICIONAL</p>
+                  <i class="nav-icon fas fa-file-alt"></i>
+                  <p>Material adicional</p>
                 </a>
               </li>
               @include('operaciones.partials.informe-final-menu-item')
               <li class="nav-item">
                 <a href="{{url('reportes/porclientes')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>REPORTE POR CLIENTES</p>
+                  <i class="nav-icon fas fa-users"></i>
+                  <p>Reporte por clientes</p>
                 </a>
               </li>
             </ul>
           </li>
           <li class="nav-item">
             <a href="#" class="nav-link">
-              <i class="nav-icon fas fa-tree"></i>
+              <i class="nav-icon fas fa-users-cog"></i>
               <p>
-                GESTION DE USUARIOS
+                Gestión de usuarios
                 <i class="fas fa-angle-left right"></i>
               </p>
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
                 <a href="{{url('users')}}" class="nav-link">
-                  <i class="far fa-circle nav-icon"></i>
-                  <p>usuarios</p>
+                  <i class="nav-icon fas fa-user-cog"></i>
+                  <p>Usuarios</p>
                 </a>
               </li>
               
             </ul>
           </li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              <i class="nav-icon fas fa-edit"></i>
-              <p>
-                CERRAR SESION
-                <i class="fas fa-angle-left right"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                </form>
-              </li>
-            </ul>
-          </li>
-          
-
-          
         </ul>
       </nav>
       <!-- /.sidebar-menu -->
@@ -246,11 +247,7 @@
   </div>
   <!-- /.content-wrapper -->
   <footer class="main-footer">
-    <strong>Copyright &copy; 2024 <a href="https://adminlte.io">WILFREDO</a>.</strong>
-    All rights reserved.
-    <div class="float-right d-none d-sm-inline-block">
-      <b>Version</b> 3.2.0
-    </div>
+   
   </footer>
 
   <!-- Control Sidebar -->
