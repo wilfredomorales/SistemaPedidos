@@ -25,7 +25,7 @@ class AsignarPedidoController extends Controller
     {
         $request->validate([
             'supervisora_id' => 'required|exists:supervisoras,id',
-            'pedido_material_id' => 'required|exists:pedido_materials,id',
+            'pedido_material_id' => 'required|exists:pedidomaterial,id',
         ]);
 
         $pedido = PedidoMaterial::findOrFail($request->pedido_material_id);

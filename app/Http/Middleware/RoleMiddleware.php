@@ -15,26 +15,19 @@ class RoleMiddleware
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
     
-    /*
-    public function handle(Request $request, Closure $next)
+    public function handle($request, Closure $next, ...$roles)
     {
-        if (auth()->check() && auth()->user()->role->name == $role) {
+        $user = auth()->user();
+
+        if (! $user) {
+            return redirect()->route('login');
+        }
+
+        if ($user->role && in_array($user->role->name, $roles, true)) {
             return $next($request);
         }
 
-        abort(403); // Acceso denegado
-    }
-    */
-    public function handle($request, Closure $next, $role)
-    {
-        // Debugging: Log or dd($role) to verify it's being passed correctly
-        //dd($role);
-
-        if (auth()->check() && auth()->user()->role->name == $role) {
-            return $next($request);
-        }
-
-        return abort(403, 'No tienes permiso para acceder a esta página.');
+        abort(403, 'No tienes permiso para acceder a esta página.');
     }
 
 }

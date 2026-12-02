@@ -65,6 +65,7 @@ class SupervisoraController extends Controller
             'nombre' => 'required|string|max:255',
             'direccion' => 'required|string|max:255',
             'telefono' => 'required|string|max:15',
+            'ci' => 'required|string|max:19',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
@@ -91,7 +92,8 @@ class SupervisoraController extends Controller
                 ]);
             }
 
-            $imageName = $supervisora->ci . '.png'; // Asumimos que el campo CI es único
+            // Sanitizar el CI para evitar path traversal en el nombre del archivo
+            $imageName = preg_replace('/[^A-Za-z0-9._-]/', '_', $supervisora->ci) . '.png'; // Asumimos que el campo CI es único
 
             // Guardar la imagen en la carpeta "firmas"
             \File::put(public_path('firmas') . '/' . $imageName, $image);
@@ -124,7 +126,7 @@ class SupervisoraController extends Controller
 
     public function contratos($id)
     {
-        $supervisora = Supervisora::find($id);
+        $supervisora = Supervisora::findOrFail($id);
         $clientes = Cliente::all();
 
         return view('operaciones.supervisoras_contratos', compact('supervisora', 'clientes'));
@@ -132,14 +134,19 @@ class SupervisoraController extends Controller
 
     public function asignarContratos(Request $request, $id)
     {
-        $supervisora = Supervisora::find($id);
-        
+        $supervisora = Supervisora::findOrFail($id);
+
+        $validated = $request->validate([
+            'clientes' => 'nullable|array',
+            'clientes.*' => 'integer|exists:cliente,id',
+        ]);
+
         // Desasignar todos los clientes previamente asignados
-        Cliente::where('idsupervisora', $id)->update(['idsupervisora' => null]);
-        
+        Cliente::where('idsupervisora', $supervisora->id)->update(['idsupervisora' => null]);
+
         // Asignar los nuevos clientes seleccionados
-        if($request->clientes) {
-            Cliente::whereIn('id', $request->clientes)->update(['idsupervisora' => $id]);
+        if (! empty($validated['clientes'])) {
+            Cliente::whereIn('id', $validated['clientes'])->update(['idsupervisora' => $supervisora->id]);
         }
 
         return redirect()->route('supervisoras.index')->with('success', 'Contratos asignados con éxito.');

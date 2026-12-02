@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Imports\MaterialesImport;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -10,6 +11,21 @@ use Tests\TestCase;
 class MaterialAdicionalPricingTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $roleId = DB::table('roles')->insertGetId([
+            'name' => 'OPERACIONES',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->actingAs(User::factory()->create([
+            'role_id' => $roleId,
+            'id_userp' => 0,
+        ]));
+    }
 
     public function test_manual_edit_saves_the_price_for_the_selected_month_without_changing_the_current_price()
     {

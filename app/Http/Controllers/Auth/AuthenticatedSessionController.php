@@ -36,14 +36,18 @@ class AuthenticatedSessionController extends Controller
         $user = Auth::user();
 
         // Redirigir según el rol del usuario
-        switch ($user->role_id) {
-            case '1':
+        switch ((int) $user->role_id) {
+            case 1:
                 return redirect()->route('operaciones');
-            case '2':
+            case 2:
                 return redirect()->route('supervisor');
+            case 3:
+                return redirect()->route('almacen');
+            case 4:
+                return redirect()->route('calidad');
+            default:
+                return redirect()->intended(RouteServiceProvider::HOME);
         }
-
-        //return redirect()->intended(RouteServiceProvider::HOME);
     }
 
     /**

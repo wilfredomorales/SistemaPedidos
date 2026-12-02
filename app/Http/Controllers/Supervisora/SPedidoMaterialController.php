@@ -15,11 +15,23 @@ require_once app_path('Libraries/fpdf/fpdf.php');
 
 class SPedidoMaterialController extends Controller
 {
+    /**
+     * Obtiene el pedido solo si pertenece a la supervisora logueada.
+     */
+    private function pedidoDeLaSupervisora($id): PedidoMaterial
+    {
+        $pedido = PedidoMaterial::findOrFail($id);
 
+        if ((int) $pedido->supervisora_id !== (int) auth()->user()->id_userp) {
+            abort(403, 'Este pedido no pertenece a tu supervisora.');
+        }
+
+        return $pedido;
+    }
 
     public function eliminarUtensilio($pedidoId, $utensilioId)
     {
-        $pedido = PedidoMaterial::findOrFail($pedidoId);
+        $pedido = $this->pedidoDeLaSupervisora($pedidoId);
 
         // Asegúrate de tener esta relación definida en el modelo PedidoMaterial
         $pedido->utensilios()->detach($utensilioId);
@@ -29,7 +41,7 @@ class SPedidoMaterialController extends Controller
 
     public function eliminarMaterialAdicional($pedidoId, $materialId)
     {
-        $pedido = PedidoMaterial::findOrFail($pedidoId);
+        $pedido = $this->pedidoDeLaSupervisora($pedidoId);
         $pedido->materialesAdicionales()->detach($materialId);
 
         return response()->json(['success' => true]);
@@ -38,8 +50,8 @@ class SPedidoMaterialController extends Controller
     public function descargarPDF($id)
     {
         // Obtener el pedido con sus relaciones
-        $pedido = PedidoMaterial::with(['insumos'])->findOrFail($id);
-        $pedido2 = PedidoMaterial::findOrFail($id);
+        $pedido = $this->pedidoDeLaSupervisora($id);
+        $pedido->loadMissing(['insumos']);
 
         // Crear una instancia de FPDF
         $pdf = new \FPDF();
@@ -334,22 +346,24 @@ class SPedidoMaterialController extends Controller
     }
     public function guardarObservaciones(Request $request, $pedidoId)
     {
-        $observaciones = $request->input('observaciones');
+        $pedido = $this->pedidoDeLaSupervisora($pedidoId);
 
-        // Validar que las observaciones no excedan los 250 caracteres
-        foreach ($observaciones as $observacion) {
-            if (strlen($observacion) > 250) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Las observaciones no deben exceder los 250 caracteres.'
-                ], 400); // Bad Request
-            }
-        }
+        $validated = $request->validate([
+            'observaciones' => 'required|array',
+            'observaciones.*' => 'nullable|string|max:250',
+        ]);
+        $observaciones = $validated['observaciones'];
 
         try {
             // Guardar las observaciones en los insumos correspondientes
             foreach ($observaciones as $insumoId => $observacion) {
                 $insumo = Insumos::findOrFail($insumoId);
+                if ((int) $insumo->pedido !== (int) $pedido->id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Uno de los insumos no pertenece a este pedido.'
+                    ], 403);
+                }
                 $insumo->observacion = $observacion;
                 $insumo->save();
             }
@@ -357,18 +371,30 @@ class SPedidoMaterialController extends Controller
             return response()->json(['success' => true]);
         } catch (\Exception $e) {
             \Log::error('Error al guardar las observaciones: ' . $e->getMessage());
-            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+            return response()->json(['success' => false, 'message' => 'No se pudieron guardar las observaciones.'], 500);
         }
     }
 
 
     public function guardarInsumos(Request $request, $pedidoId)
     {
+        $pedido = $this->pedidoDeLaSupervisora($pedidoId);
+
         // Validar y guardar los insumos
-        $insumos = $request->input('pedido_insumos');
-        
+        $validated = $request->validate([
+            'pedido_insumos' => 'required|array',
+            'pedido_insumos.*' => 'nullable|string|max:255',
+        ]);
+        $insumos = $validated['pedido_insumos'];
+
         foreach ($insumos as $insumoId => $pedidoextra) {
             $insumo = Insumos::findOrFail($insumoId);
+            if ((int) $insumo->pedido !== (int) $pedido->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Uno de los insumos no pertenece a este pedido.'
+                ], 403);
+            }
             $insumo->pedidoextra = $pedidoextra;
             $insumo->save();
         }
@@ -398,7 +424,7 @@ class SPedidoMaterialController extends Controller
     // Mostrar el detalle del pedido con la opción de editar
     public function edit($id)
     {
-        $pedido = PedidoMaterial::findOrFail($id);
+        $pedido = $this->pedidoDeLaSupervisora($id);
         // Obtener todos los materiales adicionales disponibles
         $materialesAdicionales = MaterialAdicional::all();
         // Obtener todos los materiales adicionales disponibles
@@ -409,7 +435,7 @@ class SPedidoMaterialController extends Controller
 
     public function ver($id)
     {
-        $pedido = PedidoMaterial::findOrFail($id);
+        $pedido = $this->pedidoDeLaSupervisora($id);
         // Obtener todos los materiales adicionales disponibles
         $materialesAdicionales = MaterialAdicional::all();
         // Obtener todos los materiales adicionales disponibles
@@ -420,40 +446,44 @@ class SPedidoMaterialController extends Controller
 
     public function update(Request $request, $id)
     {
-        $pedido = PedidoMaterial::findOrFail($id);
+        $pedido = $this->pedidoDeLaSupervisora($id);
 
-       /* 
-        $pedido->update([
-            'firma' => $request->input('ci'),
+        $validated = $request->validate([
+            'pedido_insumos' => 'required|array',
+            'pedido_insumos.*' => 'nullable|string|max:255',
         ]);
-        */
 
-
-        // Actualizar los insumos, materiales adicionales y utensilios asociados
-        foreach ($request->input('pedido_insumos') as $insumoId => $pedidoInsumo) {
-            $insumo = Insumos::find($insumoId);
+        // Actualizar los insumos asociados
+        foreach ($validated['pedido_insumos'] as $insumoId => $pedidoInsumo) {
+            $insumo = Insumos::findOrFail($insumoId);
+            if ((int) $insumo->pedido !== (int) $pedido->id) {
+                abort(403, 'Uno de los insumos no pertenece a este pedido.');
+            }
             $insumo->update(['pedidoextra' => $pedidoInsumo]);
         }
-       
+
         return redirect()->route('supervisora.pedidos.index')
                          ->with('success', 'Pedido actualizado correctamente.');
     }
     public function updateFirma(Request $request, $id)
     {
-        $pedido = PedidoMaterial::findOrFail($id);
+        $pedido = $this->pedidoDeLaSupervisora($id);
 
-       
-        $pedido->update([
-            'firma' => $request->input('ci'),
+        $validated = $request->validate([
+            'ci' => 'required|string|max:50',
         ]);
-               
+
+        $pedido->update([
+            'firma' => $validated['ci'],
+        ]);
+
         return redirect()->route('supervisora.pedidos.index')
                          ->with('success', 'Pedido actualizado correctamente.');
     }
     public function confirmar($id)
     {
         // Obtener el pedido de material por ID
-        $pedidoMaterial = PedidoMaterial::findOrFail($id);
+        $pedidoMaterial = $this->pedidoDeLaSupervisora($id);
 
         // Obtener los insumos, materiales adicionales y utensilios relacionados al pedido
         $insumos = Insumos::where('pedido', $id)->get();
@@ -549,11 +579,15 @@ class SPedidoMaterialController extends Controller
 
     public function buscarFirma(Request $request)
     {
-        $ci = $request->input('ci');
-        $path = storage_path("app/public/firmas/{$ci}.png");
+        $validated = $request->validate([
+            'ci' => 'required|string|max:50',
+        ]);
+        // Misma ubicación y sanitización que al guardar la firma
+        $ci = preg_replace('/[^A-Za-z0-9._-]/', '_', $validated['ci']);
+        $path = public_path("firmas/{$ci}.png");
 
         if (file_exists($path)) {
-            return response()->json(['exists' => true, 'path' => asset("storage/firmas/{$ci}.png")]);
+            return response()->json(['exists' => true, 'path' => asset("firmas/{$ci}.png")]);
         } else {
             return response()->json(['exists' => false]);
         }

@@ -110,12 +110,18 @@
                             <span class="badge badge-success">Confirmado</span>
                         </td>
                         <td>
-                            <a href="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" class="btn btn-sm btn-warning">
-                                <i class="fas fa-exchange-alt"></i> Reasignar
-                            </a>
-                            <a href="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" class="btn btn-sm btn-danger">
-                                <i class="fas fa-times-circle"></i> Cerrar
-                            </a>
+                            <form action="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-exchange-alt"></i> Reasignar
+                                </button>
+                            </form>
+                            <form action="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-times-circle"></i> Cerrar
+                                </button>
+                            </form>
                             <a href="{{ route('operaciones.pedidos.editar', $pedido->id) }}" class="btn btn-sm btn-info">
                                 <i class="fas fa-edit"></i> Editar
                             </a>
@@ -168,12 +174,18 @@
                             <span class="badge badge-warning">Observado</span>
                         </td>
                         <td>
-                            <a href="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" class="btn btn-sm btn-warning">
-                                <i class="fas fa-exchange-alt"></i> Reasignar
-                            </a>
-                            <a href="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" class="btn btn-sm btn-danger">
-                                <i class="fas fa-times-circle"></i> Cerrar
-                            </a>
+                            <form action="{{ route('operaciones.pedidos.reasignar', $pedido->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-exchange-alt"></i> Reasignar
+                                </button>
+                            </form>
+                            <form action="{{ route('operaciones.pedidos.cerrar', $pedido->id) }}" method="POST" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-times-circle"></i> Cerrar
+                                </button>
+                            </form>
                             <a href="{{ route('operaciones.pedidos.editar', $pedido->id) }}" class="btn btn-sm btn-info">
                                 <i class="fas fa-edit"></i> Editar
                             </a>

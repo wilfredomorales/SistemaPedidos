@@ -14,6 +14,8 @@ class OperationsDashboardTest extends TestCase
 
     public function test_operations_dashboard_has_month_filter_tasks_and_read_only_calendar_controls()
     {
+        $this->actingAsOperaciones();
+
         $this->get('/operaciones')
             ->assertOk()
             ->assertSee('dashboard-month')
@@ -65,9 +67,14 @@ class OperationsDashboardTest extends TestCase
 
     public function test_supervisor_home_shows_the_user_and_current_month_calendar()
     {
+        $roleId = DB::table('roles')->insertGetId([
+            'name' => 'SUPERVISORA',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         $user = User::factory()->create([
             'name' => 'Lucía Supervisora',
-            'role_id' => 1,
+            'role_id' => $roleId,
             'id_userp' => 0,
         ]);
 
@@ -100,6 +107,8 @@ class OperationsDashboardTest extends TestCase
 
     public function test_dashboard_metrics_only_count_orders_for_selected_month_and_year()
     {
+        $this->actingAsOperaciones();
+
         $this->insertOrder('NUEVO', '2026-01-03');
         $this->insertOrder('NUEVO', '2026-01-20');
         $this->insertOrder('ASIGNADO', '2026-01-08');
@@ -122,6 +131,8 @@ class OperationsDashboardTest extends TestCase
 
     public function test_dashboard_metrics_validate_the_selected_month()
     {
+        $this->actingAsOperaciones();
+
         $this->getJson('/api/pedidos/medidores?mes=13&anio=2026')
             ->assertUnprocessable()
             ->assertJsonValidationErrors('mes');
@@ -182,6 +193,16 @@ class OperationsDashboardTest extends TestCase
 
         $this->deleteJson('/api/tasks/' . $task->id)
             ->assertNotFound();
+    }
+
+    private function actingAsOperaciones(): void
+    {
+        $roleId = DB::table('roles')->insertGetId([
+            'name' => 'OPERACIONES',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->actingAs($this->createUser($roleId));
     }
 
     private function insertOrder(string $status, string $date): void

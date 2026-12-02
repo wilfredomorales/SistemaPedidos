@@ -124,16 +124,16 @@ class ClienteController extends Controller
 
     public function update(Request $request, $id)
     {
-        /*
         // Validar los datos del formulario
         $request->validate([
             'nombre' => 'required|string|max:255',
-            'direccion' => 'required|string|max:255',
-            'telefono' => 'required|string|max:20',
-            'nit' => 'required|string|max:20',
+            'direccion' => 'nullable|string|max:255',
+            'telefono' => 'nullable|string|max:20',
+            'nit' => 'nullable|string|max:20',
+            'responsable' => 'nullable|string|max:255',
             'fachada' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
-        */
+
         // Encontrar el cliente por su ID
         $cliente = Cliente::findOrFail($id);
         $cliente->nombre = $request->input('nombre');

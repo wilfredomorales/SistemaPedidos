@@ -22,9 +22,9 @@ class UtensilioController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nombre' => 'required',
-            'unidad' => 'required',
-            'monto' => 'required',
+            'nombre' => 'required|string|max:255',
+            'unidad' => 'required|string|max:255',
+            'monto' => 'required|numeric|min:0',
         ]);
 
         Utensilio::create($validated);
@@ -42,9 +42,9 @@ class UtensilioController extends Controller
         $utensilio = Utensilio::findOrFail($id);
 
         $validated = $request->validate([
-            'nombre' => 'required',
-            'unidad' => 'required',
-            'monto' => 'required',
+            'nombre' => 'required|string|max:255',
+            'unidad' => 'required|string|max:255',
+            'monto' => 'required|numeric|min:0',
         ]);
 
         $utensilio->update($validated);

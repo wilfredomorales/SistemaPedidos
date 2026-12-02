@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Exports\InformeFinalExport;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -14,6 +15,21 @@ use Tests\TestCase;
 class OperationsReportsTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $roleId = DB::table('roles')->insertGetId([
+            'name' => 'OPERACIONES',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        $this->actingAs(User::factory()->create([
+            'role_id' => $roleId,
+            'id_userp' => 0,
+        ]));
+    }
 
     public function test_control_compensaciones_calculates_requested_cost_and_budget_difference()
     {

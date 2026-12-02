@@ -143,12 +143,20 @@ class PedidoMaterialController extends Controller
     {
         $pedido = PedidoMaterial::findOrFail($id);
 
-        // Actualizar los insumos, materiales adicionales y utensilios asociados
-        foreach ($request->input('pedido_insumos') as $insumoId => $pedidoInsumo) {
-            $insumo = Insumos::find($insumoId);
+        $validated = $request->validate([
+            'pedido_insumos' => 'required|array',
+            'pedido_insumos.*' => 'nullable|string|max:255',
+        ]);
+
+        // Actualizar los insumos asociados
+        foreach ($validated['pedido_insumos'] as $insumoId => $pedidoInsumo) {
+            $insumo = Insumos::findOrFail($insumoId);
+            if ((int) $insumo->pedido !== (int) $pedido->id) {
+                abort(403, 'Uno de los insumos no pertenece a este pedido.');
+            }
             $insumo->update(['pedidoextra' => $pedidoInsumo]);
         }
-       
+
         return redirect()->route('operaciones.asignarpedido')
                          ->with('success', 'Pedido actualizado correctamente.');
     }
@@ -257,26 +265,28 @@ class PedidoMaterialController extends Controller
 
     public function asignarPedidos(Request $request)
     {
-        $supervisoraId = $request->input('supervisora_id');
-        $mes = $request->input('mes');
-        $año = $request->input('anio');
+        $validated = $request->validate([
+            'supervisora_id' => 'required|exists:supervisoras,id',
+            'mes' => 'required|string|max:25',
+            'anio' => 'required|integer|between:1900,2100',
+        ]);
+
+        $supervisora = Supervisora::findOrFail($validated['supervisora_id']);
 
         // 1. Identificar los clientes asociados a la supervisora seleccionada
-        $clientes = Cliente::where('idsupervisora', $supervisoraId)->get();
+        $clientes = Cliente::where('idsupervisora', $supervisora->id)->get();
 
         // 2. Encontrar todos los pedidos materiales de esos clientes para el mes y año seleccionados
         $pedidos = PedidoMaterial::whereIn('nombreSucursal', $clientes->pluck('nombre'))
-                    ->where('mes', $mes)
-                    ->whereYear('fecha', $año)
+                    ->where('mes', $validated['mes'])
+                    ->whereYear('fecha', $validated['anio'])
                     ->get();
-
-        //dd($año);
 
         // 3. Asignar los pedidos a la supervisora
         foreach ($pedidos as $pedido) {
             $pedido->estado = 'ASIGNADO';
-            $pedido->supervisora_id = $supervisoraId;
-            $pedido->nombreSupervisora = $pedido->supervisora->nombre; // Asume que existe una relación belongsTo en el modelo PedidoMaterial
+            $pedido->supervisora_id = $supervisora->id;
+            $pedido->nombreSupervisora = $supervisora->nombre;
             $pedido->save();
         }
 
